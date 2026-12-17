@@ -1,10 +1,11 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 
 import { ModalController, NavController } from '@ionic/angular';
 
-import { take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 
-import { AppSettings } from '../app-settings';
+import { AppSettings, RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
 import { RaceSettingsComponent } from '../rms';
 import { AppService, I18nAlertService, LoggingService } from '../services';
@@ -17,6 +18,7 @@ import { ConnectionsComponent } from './connections.component';
 @Component({
     selector: 'menu',
     templateUrl: 'menu.component.html',
+    styleUrls: ['menu.component.scss'],
     standalone: false
 })
 export class MenuComponent implements OnChanges {
@@ -39,17 +41,28 @@ export class MenuComponent implements OnChanges {
 
   @ViewChild(ConnectionsComponent) connections : ConnectionsComponent;
 
+  // the session currently on screen, highlighted in the menu
+  activeSession: 'practice' | 'qualifying' | 'race' | null = null;
+
   constructor(
     private app: AppService,
     private logger: LoggingService,
     private settings: AppSettings,
     private alert: I18nAlertService,
     private mod: ModalController,
-    private nav: NavController)
+    private nav: NavController,
+    router: Router)
   {
     if (app.exit) {
       this.exitApp = () => this.onExitApp();
     }
+    // the menu lives as long as the app, so this subscription needs no cleanup
+    router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: NavigationEnd) => {
+      const match = /^\/rms\/(practice|qualifying|race)\b/.exec(event.urlAfterRedirects);
+      this.activeSession = match ? match[1] as 'practice' | 'qualifying' | 'race' : null;
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -88,8 +101,19 @@ export class MenuComponent implements OnChanges {
     }
   }
 
+  // free practice gets a short setup screen too: the track and who's driving
   startPractice() {
-    return this.nav.navigateRoot('rms/practice');
+    return this.mod.create({
+      component: RaceSettingsComponent,
+      componentProps: new RaceOptions('practice')
+    }).then(modal => {
+      modal.onDidDismiss().then(detail => {
+        if (detail.data) {
+          this.nav.navigateRoot('rms/practice');
+        }
+      });
+      modal.present();
+    });
   }
 
   startQualifying() {

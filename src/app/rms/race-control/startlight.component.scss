@@ -1,24 +1,30 @@
 @keyframes startlight-blink {
     from {
-        background: radial-gradient(circle at 60% 60%, gray 0%, black 95%, gray 100%);
+        background: radial-gradient(circle at 50% 40%, #2a2e37 0%, #14161b 70%);
+        box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
     }
     to {
-        background: radial-gradient(circle at 60% 60%, red 0%, #330000 95%, red 100%);
+        background: radial-gradient(circle at 50% 40%, #ff6b6b 0%, #e8202a 45%, #7a0a10 100%);
+        box-shadow: 0 0 18px rgba(232, 32, 42, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
     }
+}
+
+:host {
+    display: inline-flex;
 }
 
 div {
     display: inline-block;
-    width: 1em;
-    height: 1em;
-    margin-left: 0.1em;
-    margin-right: 0.1em;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
-    background: radial-gradient(circle at 60% 60%, gray 0%, black 95%, gray 100%);
+    background: radial-gradient(circle at 50% 40%, #2a2e37 0%, #14161b 70%);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
 }
 
 div.active {
-    background: radial-gradient(circle at 60% 60%, red 0%, #330000 95%, red 100%);
+    background: radial-gradient(circle at 50% 40%, #ff6b6b 0%, #e8202a 45%, #7a0a10 100%);
+    box-shadow: 0 0 18px rgba(232, 32, 42, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
 }
 
 div.blink {
@@ -26,5 +32,26 @@ div.blink {
     animation-duration: 0.5s;
     animation-iteration-count: infinite;
     animation-timing-function: linear;
+    animation-direction: alternate;
 }
-  
+
+@media (orientation: landscape) and (max-height: 700px) {
+    div {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    div {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div.blink {
+        animation: none;
+        background: radial-gradient(circle at 50% 40%, #ff6b6b 0%, #e8202a 45%, #7a0a10 100%);
+    }
+}

@@ -1,0 +1,118 @@
+:host {
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .empty,
+  .hint {
+    grid-column: 1 / -1;
+    color: var(--ol-muted);
+    font-size: 17px;
+  }
+
+  .track {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--ol-line);
+    background: var(--ol-panel);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .track:focus-visible {
+    border-color: var(--ol-text-2);
+  }
+
+  .track:active {
+    background: var(--ol-control);
+  }
+
+  .track.current {
+    border-color: var(--ol-accent);
+    background: var(--ol-panel-alt);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    .name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      font-size: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    ion-button {
+      margin: 0;
+      --padding-start: 6px;
+      --padding-end: 6px;
+    }
+  }
+
+  .badge {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ol-accent);
+    color: #fff;
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .record {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .time {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    .value {
+      font-family: var(--ol-font-display);
+      font-weight: 800;
+      font-size: 48px;
+      line-height: 1;
+      color: var(--ol-purple);
+    }
+  }
+
+  .holder {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 0;
+    .driver {
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .date {
+      font-size: 15px;
+      color: var(--ol-muted);
+    }
+  }
+
+  .norecord {
+    margin: 0;
+    color: var(--ol-muted);
+    font-size: 17px;
+  }
+}

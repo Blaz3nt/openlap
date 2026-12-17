@@ -1,0 +1,185 @@
+ion-content.ol-menu {
+    --background: var(--ol-bg);
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 20px;
+    --padding-bottom: 20px;
+}
+
+/* set directly: the global notch rule on ::part(scroll) overrides --padding-* */
+ion-content.ol-menu::part(scroll) {
+    padding: calc(20px + var(--ion-safe-area-top, 0px)) 16px calc(20px + var(--ion-safe-area-bottom, 0px));
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    font-size: 28px;
+    .checker {
+        width: 30px;
+        height: 18px;
+        transform: skewX(-12deg);
+        background: repeating-conic-gradient(var(--ol-text) 0 25%, var(--ol-bg) 0 50%) 0 0 / 9px 9px;
+    }
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* connection status card */
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--ol-radius);
+    border: 1px solid var(--ol-line);
+    background: var(--ol-panel);
+    text-align: left;
+    .status-icon {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 59, 71, 0.14);
+        color: var(--ol-red);
+        font-size: 22px;
+    }
+    .details {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .name {
+        font-weight: 700;
+        font-size: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sub {
+        font-size: 14px;
+        color: var(--ol-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .caret {
+        flex: none;
+        color: var(--ol-muted);
+        font-size: 16px;
+    }
+}
+
+.connection.connected .status-icon {
+    background: rgba(46, 230, 107, 0.12);
+    color: var(--ol-green);
+}
+
+.connection:active {
+    background: var(--ol-control);
+}
+
+.section-label {
+    display: block;
+    margin: 22px 2px 10px;
+}
+
+/* session tiles */
+.sessions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.session {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 96px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--ol-line);
+    background: var(--ol-panel);
+    text-align: left;
+    ion-icon {
+        font-size: 24px;
+    }
+    span {
+        font-family: var(--ol-font-display);
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.1;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+}
+
+.session:not(:disabled):active {
+    background: var(--ol-control);
+}
+
+/* the session currently on screen */
+.session.active {
+    background: var(--ol-accent);
+    border-color: var(--ol-accent);
+    color: #fff;
+    span {
+        font-weight: 800;
+    }
+}
+
+.session.active:not(:disabled):active {
+    background: var(--ion-color-primary-shade);
+}
+
+.session:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* lists in the menu are cards, without the page margins */
+ion-list {
+    margin: 0 0 0 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.footer-list {
+    margin-top: 16px !important;
+}
+
+/* no divider under the last row of a card */
+ion-list > :last-child ion-item:last-child,
+ion-list > ion-item:last-child {
+    --border-width: 0;
+    --inner-border-width: 0;
+}
+
+ion-menu-toggle {
+    display: block;
+}
+
+ion-item {
+    --min-height: 56px;
+    font-size: 18px;
+    font-weight: 600;
+    ion-icon[slot=start] {
+        color: var(--ol-text);
+        margin-inline-end: 16px;
+    }
+}

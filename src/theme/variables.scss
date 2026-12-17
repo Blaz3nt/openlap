@@ -1,104 +1,188 @@
 // Ionic Variables and Theming. For more info, please see:
 // http://ionicframework.com/docs/theming/
 
-/** Ionic CSS Variables **/
+/*
+ * "Pit Wall" theme: a dark race-control look built around a single signal-red
+ * accent, with the motorsport timing colours (purple = overall best, green =
+ * personal best, amber = caution) used for meaning only. The app is dark only.
+ */
+
 :root {
-  /** primary **/
-  --ion-color-primary: #3880ff;
-  --ion-color-primary-rgb: 56, 128, 255;
+  color-scheme: dark;  // dark scrollbars and native form controls
+
+  /** Open Lap design tokens (use these in component styles) **/
+  --ol-bg: #0b0d12;          // page ground (asphalt)
+  --ol-surface: #12151c;     // toolbars, footers
+  --ol-panel: #141821;       // cards, list groups, rows
+  --ol-panel-alt: #171b25;   // alternating rows
+  --ol-panel-hi: #1a1f2a;    // highlighted row (leader)
+  --ol-control: #1c212c;     // icon buttons, inputs
+  --ol-raised: #262c38;      // selected segment, chips
+  --ol-line: #232937;        // hairlines
+  --ol-line-strong: #3a4253; // outlined buttons
+  --ol-text: #f2f4f8;
+  --ol-text-2: #c3c9d6;      // secondary values
+  --ol-muted: #8f98ab;       // labels (6:1 on --ol-bg)
+  --ol-faint: #5b6476;       // chevrons, disabled
+  --ol-accent: #e8202a;      // signal red
+  --ol-accent-text: #ff6b74; // red text on dark panels
+  --ol-purple: #c48bff;      // overall best / records
+  --ol-green: #2ee66b;       // personal best / green flag
+  --ol-amber: #ffb020;       // pit, low fuel, yellow flag
+  --ol-red: #ff3b47;         // critical (no fuel, errors)
+  --ol-radius: 14px;
+  --ol-radius-sm: 10px;
+  --ol-touch: 56px;          // glove-friendly target size (Tab Active5)
+  --ol-font-display: 'Saira Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --ol-font-body: 'Barlow Semi Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+
+  --ion-font-family: var(--ol-font-body);
+
+  /** primary: signal red **/
+  --ion-color-primary: #e8202a;
+  --ion-color-primary-rgb: 232, 32, 42;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3171e0;
-  --ion-color-primary-tint: #4c8dff;
+  --ion-color-primary-shade: #cc1c25;
+  --ion-color-primary-tint: #ea363f;
 
-  /** secondary **/
-  --ion-color-secondary: #0cd1e8;
-  --ion-color-secondary-rgb: 12, 209, 232;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #0bb8cc;
-  --ion-color-secondary-tint: #24d6ea;
+  /** secondary: amber **/
+  --ion-color-secondary: #ffb020;
+  --ion-color-secondary-rgb: 255, 176, 32;
+  --ion-color-secondary-contrast: #14110a;
+  --ion-color-secondary-contrast-rgb: 20, 17, 10;
+  --ion-color-secondary-shade: #e09b1c;
+  --ion-color-secondary-tint: #ffb836;
 
-  /** tertiary **/
-  --ion-color-tertiary: #7044ff;
-  --ion-color-tertiary-rgb: 112, 68, 255;
-  --ion-color-tertiary-contrast: #ffffff;
-  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #633ce0;
-  --ion-color-tertiary-tint: #7e57ff;
+  /** tertiary: timing purple **/
+  --ion-color-tertiary: #c48bff;
+  --ion-color-tertiary-rgb: 196, 139, 255;
+  --ion-color-tertiary-contrast: #14101a;
+  --ion-color-tertiary-contrast-rgb: 20, 16, 26;
+  --ion-color-tertiary-shade: #ac7ae0;
+  --ion-color-tertiary-tint: #ca97ff;
 
-  /** success **/
-  --ion-color-success: #10dc60;
-  --ion-color-success-rgb: 16, 220, 96;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #0ec254;
-  --ion-color-success-tint: #28e070;
+  /** success: timing green **/
+  --ion-color-success: #2ee66b;
+  --ion-color-success-rgb: 46, 230, 107;
+  --ion-color-success-contrast: #06140b;
+  --ion-color-success-contrast-rgb: 6, 20, 11;
+  --ion-color-success-shade: #28ca5e;
+  --ion-color-success-tint: #43e97a;
 
-  /** warning **/
-  --ion-color-warning: #ffce00;
-  --ion-color-warning-rgb: 255, 206, 0;
-  --ion-color-warning-contrast: #ffffff;
-  --ion-color-warning-contrast-rgb: 255, 255, 255;
-  --ion-color-warning-shade: #e0b500;
-  --ion-color-warning-tint: #ffd31a;
+  /** warning: amber **/
+  --ion-color-warning: #ffb020;
+  --ion-color-warning-rgb: 255, 176, 32;
+  --ion-color-warning-contrast: #14110a;
+  --ion-color-warning-contrast-rgb: 20, 17, 10;
+  --ion-color-warning-shade: #e09b1c;
+  --ion-color-warning-tint: #ffb836;
 
   /** danger **/
-  --ion-color-danger: #f04141;
-  --ion-color-danger-rgb: 245, 61, 61;
+  --ion-color-danger: #ff3b47;
+  --ion-color-danger-rgb: 255, 59, 71;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #d33939;
-  --ion-color-danger-tint: #f25454;
+  --ion-color-danger-shade: #e0343e;
+  --ion-color-danger-tint: #ff4f59;
 
   /** dark **/
-  --ion-color-dark: #222428;
-  --ion-color-dark-rgb: 34, 34, 34;
+  --ion-color-dark: #0b0d12;
+  --ion-color-dark-rgb: 11, 13, 18;
   --ion-color-dark-contrast: #ffffff;
   --ion-color-dark-contrast-rgb: 255, 255, 255;
-  --ion-color-dark-shade: #1e2023;
-  --ion-color-dark-tint: #383a3e;
+  --ion-color-dark-shade: #0a0b10;
+  --ion-color-dark-tint: #23252a;
 
   /** medium **/
-  --ion-color-medium: #989aa2;
-  --ion-color-medium-rgb: 152, 154, 162;
-  --ion-color-medium-contrast: #ffffff;
-  --ion-color-medium-contrast-rgb: 255, 255, 255;
-  --ion-color-medium-shade: #86888f;
-  --ion-color-medium-tint: #a2a4ab;
+  --ion-color-medium: #8f98ab;
+  --ion-color-medium-rgb: 143, 152, 171;
+  --ion-color-medium-contrast: #0b0d12;
+  --ion-color-medium-contrast-rgb: 11, 13, 18;
+  --ion-color-medium-shade: #7e8696;
+  --ion-color-medium-tint: #9aa2b3;
 
   /** light **/
-  --ion-color-light: #f4f5f8;
-  --ion-color-light-rgb: 244, 244, 244;
+  --ion-color-light: #f2f4f8;
+  --ion-color-light-rgb: 242, 244, 248;
   --ion-color-light-contrast: #000000;
   --ion-color-light-contrast-rgb: 0, 0, 0;
-  --ion-color-light-shade: #d7d8da;
-  --ion-color-light-tint: #f5f6f9;
+  --ion-color-light-shade: #d5d7da;
+  --ion-color-light-tint: #f3f5f9;
 
-  /* dark mode, see https://ionicframework.com/blog/hot-take-dark-mode */
-  --ion-border-color: var(--ion-color-dark-shade);
-  --ion-background-color: var(--ion-color-dark);
-  --ion-background-color-rgb: var(--ion-color-dark-rgb);
-  --ion-text-color: var(--ion-color-light);
-  --ion-text-color-rgb: var(--ion-color-light-rgb);
+  /* dark only, see https://ionicframework.com/blog/hot-take-dark-mode */
+  --ion-border-color: var(--ol-line);
+  --ion-background-color: var(--ol-bg);
+  --ion-background-color-rgb: 11, 13, 18;
+  --ion-text-color: var(--ol-text);
+  --ion-text-color-rgb: 242, 244, 248;
+  --ion-toolbar-background: var(--ol-surface);
+  --ion-toolbar-border-color: var(--ol-line);
+  --ion-item-background: var(--ol-panel);
+  --ion-item-border-color: var(--ol-line);
+  --ion-card-background: var(--ol-panel);
+  --ion-placeholder-color: var(--ol-faint);
+  --ion-overlay-background-color: var(--ol-panel); // alerts, popovers, action sheets, pickers
 
-  --ion-color-step-50: #232323;
-  --ion-color-step-100: #2e2e2e;
-  --ion-color-step-150: #3a3a3a;
-  --ion-color-step-200: #454545;
-  --ion-color-step-250: #515151;
-  --ion-color-step-300: #5d5d5d;
-  --ion-color-step-350: #8b8b8b;
-  --ion-color-step-400: #747474;
-  --ion-color-step-450: #7f7f7f;
-  --ion-color-step-500: #8b8b8b;
-  --ion-color-step-550: #979797;
-  --ion-color-step-600: #a2a2a2;
-  --ion-color-step-650: #aeaeae;
-  --ion-color-step-700: #b9b9b9;
-  --ion-color-step-750: #c5c5c5;
-  --ion-color-step-800: #d1d1d1;
-  --ion-color-step-850: #dcdcdc;
-  --ion-color-step-900: #e8e8e8;
-  --ion-color-step-950: #f3f3f3;
+  /* background steps: --ol-bg blended towards --ol-text */
+  --ion-color-step-50: #17191e;
+  --ion-color-step-100: #222429;
+  --ion-color-step-150: #2e3035;
+  --ion-color-step-200: #393b40;
+  --ion-color-step-250: #45474c;
+  --ion-color-step-300: #505257;
+  --ion-color-step-350: #5c5e63;
+  --ion-color-step-400: #67696e;
+  --ion-color-step-450: #73757a;
+  --ion-color-step-500: #7f8185;
+  --ion-color-step-550: #8a8c91;
+  --ion-color-step-600: #96989c;
+  --ion-color-step-650: #a1a3a8;
+  --ion-color-step-700: #adafb3;
+  --ion-color-step-750: #b8babe;
+  --ion-color-step-800: #c4c6ca;
+  --ion-color-step-850: #cfd1d5;
+  --ion-color-step-900: #dbdde1;
+  --ion-color-step-950: #e6e8ec;
+
+  --ion-background-color-step-50: #17191e;
+  --ion-background-color-step-100: #222429;
+  --ion-background-color-step-150: #2e3035;
+  --ion-background-color-step-200: #393b40;
+  --ion-background-color-step-250: #45474c;
+  --ion-background-color-step-300: #505257;
+  --ion-background-color-step-350: #5c5e63;
+  --ion-background-color-step-400: #67696e;
+  --ion-background-color-step-450: #73757a;
+  --ion-background-color-step-500: #7f8185;
+  --ion-background-color-step-550: #8a8c91;
+  --ion-background-color-step-600: #96989c;
+  --ion-background-color-step-650: #a1a3a8;
+  --ion-background-color-step-700: #adafb3;
+  --ion-background-color-step-750: #b8babe;
+  --ion-background-color-step-800: #c4c6ca;
+  --ion-background-color-step-850: #cfd1d5;
+  --ion-background-color-step-900: #dbdde1;
+  --ion-background-color-step-950: #e6e8ec;
+
+  /* text steps: --ol-text blended towards --ol-bg */
+  --ion-text-color-step-50: #e6e8ec;
+  --ion-text-color-step-100: #dbdde1;
+  --ion-text-color-step-150: #cfd1d5;
+  --ion-text-color-step-200: #c4c6ca;
+  --ion-text-color-step-250: #b8babe;
+  --ion-text-color-step-300: #adafb3;
+  --ion-text-color-step-350: #a1a3a8;
+  --ion-text-color-step-400: #96989c;
+  --ion-text-color-step-450: #8a8c91;
+  --ion-text-color-step-500: #7f8185;
+  --ion-text-color-step-550: #73757a;
+  --ion-text-color-step-600: #67696e;
+  --ion-text-color-step-650: #5c5e63;
+  --ion-text-color-step-700: #505257;
+  --ion-text-color-step-750: #45474c;
+  --ion-text-color-step-800: #393b40;
+  --ion-text-color-step-850: #2e3035;
+  --ion-text-color-step-900: #222429;
+  --ion-text-color-step-950: #17191e;
 }

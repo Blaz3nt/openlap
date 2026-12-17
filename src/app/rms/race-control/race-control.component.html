@@ -1,24 +1,27 @@
 <ion-toolbar>
-  <ion-buttons slot="start">
-    <ion-button [disabled]="!(keys | async)" (click)="togglePaceCar()">
-      <div>
-        <svg viewBox="0 0 9 5">
-          <text text-anchor="middle" x="50%" y="2" dy="0.3" font-size="2" textLength="8" lengthAdjust="spacingAndGlyphs">PACE CAR</text>
-          <text text-anchor="middle" x="50%" y="4" dy="0.3" font-size="2" textLength="8" lengthAdjust="spacingAndGlyphs">ESC</text>
-        </svg>
-      </div>
-    </ion-button>
-  </ion-buttons>
-  <ion-button class="icon-only" expand="full" fill="clear" [disabled]="!(keys | async)" (click)="toggleStart()">
-    <startlight [active]="(lights | async) >= 1" [blink]="blink | async"></startlight>
-    <startlight [active]="(lights | async) >= 2" [blink]="blink | async"></startlight>
-    <startlight [active]="(lights | async) >= 3" [blink]="blink | async"></startlight>
-    <startlight [active]="(lights | async) >= 4" [blink]="blink | async"></startlight>
-    <startlight [active]="(lights | async) >= 5" [blink]="blink | async"></startlight>
-  </ion-button>
-  <ion-buttons slot="end">
-    <ion-button [disabled]="!cu" (click)="onYellowFlag.emit($event)">
-      <yellow-flag [blink]="yellowFlag" [cols]="9" [rows]="5"></yellow-flag>
-    </ion-button>
-  </ion-buttons>
+  <div class="controls">
+    <button type="button" class="control pace" [disabled]="!(keys | async)" (click)="togglePaceCar()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l2-5h11l3 5v3H3z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/><path d="M8 7.5h6"/></svg>
+      <span class="text">
+        <span class="main">PACE CAR</span>
+        <span class="sub">ESC</span>
+      </span>
+    </button>
+
+    <button type="button" class="gantry" [disabled]="!(keys | async)" (click)="toggleStart()" aria-label="Start">
+      <startlight [active]="(lights | async) >= 1" [blink]="blink | async"></startlight>
+      <startlight [active]="(lights | async) >= 2" [blink]="blink | async"></startlight>
+      <startlight [active]="(lights | async) >= 3" [blink]="blink | async"></startlight>
+      <startlight [active]="(lights | async) >= 4" [blink]="blink | async"></startlight>
+      <startlight [active]="(lights | async) >= 5" [blink]="blink | async"></startlight>
+    </button>
+
+    <button type="button" class="control flag" [class.active]="yellowFlag" [disabled]="!cu" (click)="onYellowFlag.emit($event)"
+            [attr.aria-pressed]="!!yellowFlag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>
+      <span class="text">
+        <span class="main">{{'Yellow flag' | translate}}</span>
+      </span>
+    </button>
+  </div>
 </ion-toolbar>

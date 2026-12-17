@@ -1,0 +1,19 @@
+:host {
+  .remembered {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    max-width: 760px;
+    margin: 4px auto 0;
+    color: var(--ol-muted);
+    font-size: 15px;
+    line-height: 1.4;
+    ion-icon {
+      flex: none;
+      margin-top: 1px;
+      font-size: 18px;
+    }
+  }
+}

@@ -8,9 +8,11 @@ import { TranslateService } from '@ngx-translate/core';
 import { Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, share, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
-import { AppSettings, Options, RaceOptions } from '../app-settings';
+import { AppSettings, Options, RaceOptions, Track, TrackRecord } from '../app-settings';
 import { ControlUnit } from '../carrera';
-import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService } from '../services';
+import { addChampionship, addRound, createRound, getCurrentChampionship } from '../championship/championship';
+import { getCurrentTrack, setTrackRecord } from '../tracks/tracks';
+import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
 import { RmsMenu } from './rms.menu';
@@ -52,6 +54,13 @@ export class RmsPage implements OnDestroy, OnInit {
   isBluetoothConnection: Observable<boolean>;
   isSerialConnection: Observable<boolean>;
 
+  private results: LeaderboardItem[] = [];
+  private recorded: Session = null;  // session already added to championship
+
+  private track: Track = null;  // current track, if any
+  private trackBest = Infinity;  // current track's record lap time
+  private trackSave = Promise.resolve();
+
   private sessionSubscription: Subscription;
   private backButtonSubscription: Subscription;
 
@@ -60,7 +69,8 @@ export class RmsPage implements OnDestroy, OnInit {
   constructor(public cu: ControlUnitService, private app: AppService,
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
-    private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,)
+    private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
+    private toast: I18nToastService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -121,10 +131,35 @@ export class RmsPage implements OnDestroy, OnInit {
     this.subscription.add(this.settings.getOptions().subscribe(options => {
       this.options = options;
     }));
+    this.subscription.add(this.settings.getTracks().subscribe(tracks => {
+      const track = getCurrentTrack(tracks) || null;
+      const saved = track?.record?.time ?? Infinity;
+      if (track && this.track && track.id == this.track.id && saved != Infinity) {
+        // keep a faster lap from this session that may not have been saved yet
+        this.trackBest = Math.min(this.trackBest, saved);
+      } else {
+        this.trackBest = saved;
+      }
+      this.track = track;
+    }));
+  }
+
+  private saveTrackRecord(trackId: string, record: TrackRecord) {
+    // serialize saves, so a slower lap saved late never overwrites a faster one
+    this.trackSave = this.trackSave.then(async () => {
+      const tracks = setTrackRecord(await firstValueFrom(this.settings.getTracks()), trackId, record);
+      if (tracks) {
+        await this.settings.setTracks(tracks);
+        this.logger.info('New track record', record);
+      }
+    }).catch(error => {
+      this.logger.error('Error saving track record', error);
+    });
   }
 
   startSession(cu: ControlUnit, options: RaceOptions) {
     const session = new Session(cu, options);
+    this.results = [];
 
     this.lapcount = session.currentLap.pipe(
       map(lap => {
@@ -160,10 +195,22 @@ export class RmsPage implements OnDestroy, OnInit {
         mergeMap(obs => obs),
         mergeMap(([prev, curr]) => {
           const events = [];
+          // track record: a lap just completed by a driven car (not Autonomous/Pace Car)
+          // that is faster than the current track's record
+          let trackRecord = false;
+          const lap = curr.laps > prev.laps ? curr.last[0] : undefined;
+          if (this.track && curr.id < 6 && lap > 0 && lap < this.trackBest) {
+            this.trackBest = lap;
+            trackRecord = true;
+            events.push(['trackrecord', curr.id, {track: this.track.id, time: lap, car: curr.id}]);
+          }
           curr.best.forEach((time, index) => {
             if ((time || Infinity) < best[index]) {
+              // the very first time of the session is trivially the fastest, so only
+              // announce improvements on it; a track record replaces the fastest lap message
+              const first = best[index] == Infinity;
               best[index] = time;
-              if (curr.laps >= 3) {
+              if (!first && !(index == 0 && trackRecord)) {
                 events.push([index ? 'bests' + index : 'bestlap', curr.id]);
               }
             }
@@ -260,8 +307,8 @@ export class RmsPage implements OnDestroy, OnInit {
       )
     ).pipe(
       withLatestFrom(drivers),
-      map(([[event, id], drivers]) => {
-        return <[string, any]>[event, id !== null ? drivers[id] : null];
+      map(([[event, id, data], drivers]) => {
+        return <[string, any, any]>[event, id !== null ? drivers[id] : null, data];
       })
     );
 
@@ -289,6 +336,7 @@ export class RmsPage implements OnDestroy, OnInit {
         items.sort(compare[order || 'position']);
         return items;
       }),
+      tap(items => this.results = items),
       share()
     );
 
@@ -299,8 +347,17 @@ export class RmsPage implements OnDestroy, OnInit {
       this.settings.getOptions(),
       this.settings.getNotifications(),
       this.getTranslations('notifications')
-    )).subscribe(([[event, driver], options, notifications, translations]) => {
+    )).subscribe(([[event, driver, data], options, notifications, translations]) => {
       this.logger.debug('Race event: ' + event, driver);
+      if (event == 'trackrecord') {
+        this.saveTrackRecord(data.track, {
+          time: data.time,
+          name: driver?.name,
+          car: data.car,
+          date: Date.now(),
+          mode: this.mode
+        });
+      }
       if (options.speech && notifications[event] && notifications[event].enabled) {
         let message = notifications[event].message || translations[event];
         if (driver && driver.name) {
@@ -429,6 +486,59 @@ export class RmsPage implements OnDestroy, OnInit {
     }
   }
 
+  canAddToChampionship() {
+    return this.mode == 'race' && !!this.session && this.session.finished.value &&
+      this.recorded !== this.session && this.results.length != 0;
+  }
+
+  async addToChampionship() {
+    if (!this.canAddToChampionship()) {
+      return;
+    }
+    const session = this.session;
+    const round = createRound(this.results, session.options);
+    if (!round.results.length) {
+      return;
+    }
+    try {
+      let championships = await firstValueFrom(this.settings.getChampionships());
+      if (!getCurrentChampionship(championships)) {
+        // no championship yet: create one on the spot
+        const name = await this.promptChampionshipName();
+        if (!name) {
+          return;
+        }
+        championships = addChampionship(championships, name);
+      }
+      championships = addRound(championships, round);
+      await this.settings.setChampionships(championships);
+      this.recorded = session;
+      const championship = getCurrentChampionship(championships);
+      this.logger.info('Added round ' + championship.rounds.length + ' to ' + championship.name);
+      this.toast.showShortCenter('Added to {{name}}', {name: championship.name});
+    } catch (error) {
+      this.logger.error('Error adding to championship', error);
+    }
+  }
+
+  private async promptChampionshipName(): Promise<string> {
+    const placeholder = await firstValueFrom(this.translate.get('Championship name'));
+    return new Promise(resolve => {
+      this.alert.show({
+        header: 'New championship',
+        inputs: [{name: 'name', type: 'text', placeholder: placeholder}],
+        buttons: [{
+          text: 'Cancel',
+          role: 'cancel',
+          handler: () => resolve(null)
+        }, {
+          text: 'OK',
+          handler: data => resolve((data?.name || '').trim() || null)
+        }]
+      });
+    });
+  }
+
   showMenu(event: Event) {
     return this.popover.create({
       component: RmsMenu,
@@ -436,7 +546,9 @@ export class RmsPage implements OnDestroy, OnInit {
         mode: this.mode,
         active: this.session && !this.session.finished.value && this.mode != 'practice',
         restart: () => this.restartSession(),
-        cancel:  () => this.cancelSession()
+        cancel:  () => this.cancelSession(),
+        canAddToChampionship: this.canAddToChampionship(),
+        addToChampionship: () => this.addToChampionship()
       }, 
       event: event
     }).then(menu => {

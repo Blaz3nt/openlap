@@ -28,7 +28,17 @@
       <ion-label>{{'Fuel' | translate}}</ion-label>
     </ion-segment-button>
   </ion-segment>
+  <p class="remembered">
+    <ion-icon name="information-circle-sharp" aria-hidden="true"></ion-icon>
+    <span *ngIf="lastSent; else neverSent">
+      {{'Showing the values last sent from this app, on {{date}}. Changes made on the Control Unit itself are not shown.' | translate:{date: (lastSent | date:'medium')} }}
+    </span>
+    <ng-template #neverSent>
+      <span translate>The Control Unit can't report its settings. Values appear here once you set them from this app.</span>
+    </ng-template>
+  </p>
   <ng-container *ngIf="drivers | async as d">
+    <ion-list>
     <ion-item *ngFor="let model of models">
       <outline slot="start" [color]="d[model.id]?.color">
         {{model.id + 1}}
@@ -125,5 +135,6 @@
         </small>
       </ion-label>
     </ion-item>
+    </ion-list>
   </ng-container>
 </ion-content>

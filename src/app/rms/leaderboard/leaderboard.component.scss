@@ -1,3 +1,8 @@
+/*
+ * Timing board ("Pit Wall" theme). Sizes are in em, relative to a font size
+ * that follows the screen width, so the board fills tablets and phones alike.
+ */
+
 @media (orientation: portrait) {
     :host {
         font-size: 3vw;
@@ -18,49 +23,153 @@
 :host {
     display: block;
     width: 100%;
+    padding: 0.3em 0.4em 0.2em;
+    box-sizing: border-box;
+    font-family: var(--ol-font-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;  /* Saira's default line height is very tall */
 }
+
 leaderboard-head {
-    margin: 0 2px;
+    margin: 0 0 0.1em;
 }
 leaderboard-item {
-    margin: 0 2px 4px 2px;
+    margin: 0 0 0.14em;
 }
 leaderboard-lap {
-    margin: 0 2px 4px 2px;
+    margin: 0 0 0.1em;
 }
+
 .row {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
+    align-items: center;
     width: 100%;
+    box-sizing: border-box;
+    border-radius: 0.18em;
+    overflow: hidden;
 }
+
+/* fixed row height, shrinking on short screens so all eight cars fit without
+   scrolling (e.g. the Galaxy Tab Active5 at 960×600): the screen height minus
+   header, column headings and race controls (~200px), shared by eight rows */
+leaderboard-item.row {
+    height: 1.95em;
+}
+
+@media (orientation: landscape) {
+    leaderboard-item.row {
+        height: min(1.95em, calc((100vh - 200px) / 8 - 0.14em));
+    }
+}
+
+/* portrait: the font size is limited by the width, so use the extra height for taller rows */
+@media (orientation: portrait) {
+    leaderboard-item.row {
+        height: 3em;
+    }
+    leaderboard-item {
+        margin-bottom: 0.2em;
+    }
+}
+leaderboard-lap.row {
+    min-height: 1.85em;
+}
+
 .row.odd {
-    background-color: var(--ion-color-step-100);
+    background-color: var(--ol-panel);
 }
 .row.even {
-    background-color: var(--ion-color-step-200);
+    background-color: var(--ol-panel-alt);
 }
+
+/* the leader's row stands out a little */
+leaderboard-item.row:first-of-type {
+    background-color: var(--ol-panel-hi);
+}
+
+leaderboard-item.row {
+    cursor: pointer;
+}
+
+leaderboard-item.row:active {
+    background-color: var(--ol-raised);
+}
+
 .cell {
     flex-grow: 0;
     flex-shrink: 1;
-    padding: 0.25em;
+    padding: 0.15em 0.25em;
+    line-height: 1.2;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* position: big italic number plus the car's colour as a slanted stripe */
 .position {
-    text-align: left;
-    width: 1.9em;  /* 1.65em + padding to fit title */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 2.1em;
     padding-left: 0 !important;
     padding-right: 0 !important;
+    .pos {
+        flex: 1;
+        text-align: center;
+        font-family: var(--ol-font-display);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 1.25em;
+        line-height: 1;
+    }
+    .stripe {
+        flex: none;
+        width: 0.24em;
+        height: 1.45em;
+        transform: skewX(-14deg);
+        background: var(--ol-line-strong);
+    }
 }
+
+/* column headings: plain blocks, so every heading sits on the same baseline */
+:host(leaderboard-head) .cell {
+    display: block;
+    line-height: 0.6;
+    padding-top: 0.15em;
+    padding-bottom: 0.15em;
+}
+:host(leaderboard-head) .position {
+    text-align: center;
+}
+
 .number {
     text-align: left;
-    width: 1.8em;
+    width: 1.9em;
+    padding-left: 0.35em !important;
 }
+
+.carno {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.3em;
+    height: 1.3em;
+    border: 0.08em solid var(--ol-line-strong);
+    border-radius: 0.2em;
+    background: var(--ol-raised);
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 0.8em;
+}
+
 .lap {
     text-align: left;
     width: 2.5em;
+    padding-left: 0.5em !important;
 }
 .name {
     flex-basis: 4em;
@@ -72,6 +181,17 @@ leaderboard-lap {
     flex-grow: 1;
     text-align: left;
 }
+
+/* :host(...) so the rule applies inside the row component itself */
+:host(leaderboard-item) .name,
+:host(leaderboard-item) .code {
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 1.05em;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
 .time {
     text-align: right;
     width: 6em;
@@ -87,63 +207,89 @@ leaderboard-lap {
 .gap, .int {
     text-align: right;
     width: 5em;
+    color: var(--ol-text-2);
 }
 .laps, .pits {
     text-align: right;
     width: 3em;
 }
+.pits {
+    color: var(--ol-muted);
+}
 .fuel {
+    display: flex;
+    align-items: center;
     text-align: left;
     width: 4.5em;
+    padding-left: 0.6em !important;
 }
+
 .status {
     span {
+        display: inline-block;
+        font-family: var(--ol-font-display);
+        font-weight: 700;
+        font-size: 0.6em;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        padding: 0.3em 0.4em;
+        border-radius: 0.25em;
         &.inpit {
-            color: white;
+            background: var(--ol-amber);
+            color: #14110a;
         }
         &.pitenter {
-            color: orangered;
+            background: transparent;
+            color: var(--ol-amber);
+            box-shadow: inset 0 0 0 0.12em var(--ol-amber);
         }
         &.pos-up {
-            color: #0f0;
+            background: rgba(46, 230, 107, 0.14);
+            color: var(--ol-green);
             &:before {
                 content: "▲";
                 display: inline-block;
-                width: 1em;
+                margin-right: 0.15em;
             }
         }
         &.pos-dn {
-            color: orangered;
+            background: rgba(255, 59, 71, 0.14);
+            color: var(--ol-accent-text);
             &:before {
                 content: "▼";
                 display: inline-block;
-                width: 1em;
+                margin-right: 0.15em;
             }
         }
         &.pos-eq {
-            color: white;
+            color: var(--ol-muted);
             &:before {
                 /* avoid "◀", since it is also used for navigation and looks quite different with some fonts */
                 content: "▲";
                 transform: rotate(-90deg);
                 display: inline-block;
-                width: 1em;
+                margin-right: 0.15em;
             }
         }
-        font-size: 75%;
     }
     padding-right: 0 !important;
     text-align: left;
-    width: 2em;
+    width: 2.4em;
 }
 
+/* column headings */
 span.title {
-    font-size: 75%;
+    font-family: var(--ol-font-display);
+    font-weight: 600;
+    font-size: 0.5em;
+    letter-spacing: 0.16em;
+    color: var(--ol-muted);
 }
 
+/* timing colours: green = personal best, purple = overall best, amber = current sector */
 span.best {
     &.allbest {
-        color: magenta;
+        color: var(--ol-purple);
     }
     &.notime {
         color: inherit;
@@ -151,15 +297,15 @@ span.best {
     &.allbest.notime {
         color: inherit;
     }
-    color: #0f0;
+    color: var(--ol-green);
+}
+
+span.notime {
+    color: var(--ol-faint);
+    font-size: 0.8em;
+    letter-spacing: 0.06em;
 }
 
 span.sector {
-    color: yellow !important;
-}
-
-gauge {
-    span {
-        background: linear-gradient(to right, red, #ee0 25%, green 50%, darkGreen);
-    }
+    color: var(--ol-amber) !important;
 }

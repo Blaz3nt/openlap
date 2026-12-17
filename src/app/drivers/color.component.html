@@ -10,6 +10,7 @@
 </ion-header>
 
 <ion-content>
+  <ion-list>
   <ion-item>
     <ion-range min="0" max="255" [value]="r" (ionChange)="update('r', $event)">
       <ion-label slot="label">R</ion-label>
@@ -38,16 +39,17 @@
       </ion-row>
     </ion-grid>
   </ion-item>
+  </ion-list>
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
     <ion-buttons slot="end">
-      <ion-button (click)="onCancel()" translate>
-        Cancel
+      <ion-button (click)="onCancel()">
+        {{'Cancel' | translate}}
       </ion-button>
-      <ion-button (click)="onSubmit(color)" translate>
-        OK
+      <ion-button class="primary-action" (click)="onSubmit(color)">
+        {{'OK' | translate}}
       </ion-button>
     </ion-buttons>
   </ion-toolbar>

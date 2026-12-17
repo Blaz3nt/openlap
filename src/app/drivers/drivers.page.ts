@@ -10,6 +10,7 @@ import { AppSettings, Driver } from '../app-settings';
 import { AppService, ControlUnitService, LoggingService, SpeechService } from '../services';
 
 import { ColorComponent } from './color.component';
+import { getDriverCode } from './driver-code';
 
 import { ControlUnitButton } from '../carrera';
 
@@ -58,15 +59,7 @@ export class DriversPage implements OnDestroy, OnInit {
   }
 
   getCode(name: string, id: number) {
-    let chars = name.replace(/\W/g, '').toUpperCase();  // TODO: proper Unicode support
-    let codes = this.drivers.filter((_, index) => index !== id).map(obj => obj.code);
-    for (let n = 2; n < chars.length; ++n) {
-      let s = chars.slice(0, 2) + chars[n];
-      if (codes.indexOf(s) === -1) {
-        return s;
-      }
-    }
-    return undefined;
+    return getDriverCode(name, this.drivers.filter((_, index) => index !== id).map(obj => obj.code));
   }
 
   reorderItems(event: any) {
