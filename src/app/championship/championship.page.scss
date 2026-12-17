@@ -1,0 +1,143 @@
+:host {
+  .position {
+    min-width: 1.4em;
+    margin-inline-end: 0.6em;
+    text-align: right;
+    font-family: var(--ol-font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+  }
+
+  ion-list-header .position {
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  /* championship picker: the name as the page's headline */
+  .picker {
+    --background: transparent;
+    --min-height: 52px;
+    ion-icon {
+      color: var(--ol-muted);
+    }
+    ion-select {
+      font-family: var(--ol-font-display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+  }
+
+  ion-list-header {
+    padding-inline-end: 16px;  // match ion-item, so column headings line up with values
+  }
+
+  ion-item {
+    font-weight: 600;
+  }
+
+  /* readable width on a landscape tablet */
+  ion-list {
+    max-width: 720px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  ion-label.stat {
+    flex: 0 0 72px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ol-text-2);
+  }
+
+  ion-label.points {
+    font-family: var(--ol-font-display);
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--ol-text);
+  }
+
+  ion-list-header ion-note {
+    font-size: 0.9em;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  /* podium for the top three: 2nd, 1st, 3rd */
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+    max-width: 640px;
+    margin: 20px auto 8px;
+    padding: 0 16px;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    .name {
+      max-width: 100%;
+      font-weight: 700;
+      font-size: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pts {
+      font-family: var(--ol-font-display);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      small {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ol-muted);
+      }
+    }
+    .block {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding-top: 10px;
+      box-sizing: border-box;
+      border-radius: 12px 12px 0 0;
+      background: var(--ol-control);
+      span {
+        font-family: var(--ol-font-display);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 44px;
+        line-height: 1;
+        color: var(--ol-text-2);
+      }
+    }
+  }
+
+  .step.p1 .block {
+    height: 140px;
+    background: var(--ol-accent);
+    span {
+      color: #fff;
+    }
+  }
+
+  .step.p2 .block {
+    height: 104px;
+    background: var(--ol-raised);
+  }
+
+  .step.p3 .block {
+    height: 80px;
+  }
+}

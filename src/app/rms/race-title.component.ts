@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'race-title',
     templateUrl: 'race-title.component.html',
+    styleUrls: ['race-title.component.scss'],
     standalone: false
 })
 export class RaceTitleComponent {

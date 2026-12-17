@@ -1,1 +1,1 @@
-<span [style.paddingRight]="100 * (max - value) / (max - min) + '%'"></span>
+<span class="seg" *ngFor="let lit of segments" [class.on]="lit" [ngClass]="level"></span>

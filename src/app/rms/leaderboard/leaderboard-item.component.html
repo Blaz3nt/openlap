@@ -1,9 +1,10 @@
-<outline class="position cell" [color]="item.driver?.color">
-    {{item.position + 1}}
-</outline>
+<div class="position cell">
+    <span class="pos">{{item.position + 1}}</span>
+    <span class="stripe" [style.background-color]="item.driver?.color"></span>
+</div>
 <div *ngFor="let field of fields" [ngSwitch]="field" [ngClass]="[field, 'cell']">
     <ng-template ngSwitchCase="number">
-        {{item.id + 1}}
+        <span class="carno" [style.border-color]="item.driver?.color">{{item.id + 1}}</span>
     </ng-template>
     <ng-template ngSwitchCase="name">
         {{item.driver?.name}}

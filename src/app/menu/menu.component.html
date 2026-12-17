@@ -1,70 +1,96 @@
 <ion-menu contentId="menu-content" (ionDidClose)="onMenuClose()" (ionDidOpen)="onMenuOpen()">
-  <ion-content>
-    <ion-list lines="none">
-      <ion-item [color]="cu ? 'primary' : 'danger'" (click)="onMenuToggle()">
-        <ion-label>
-          <h1>{{cu ? cu.peripheral.name : ('No connection' | translate)}}</h1>
-          <h2>{{cu?.peripheral.address}}</h2>
-          <h3 *ngIf="cu">
-            <span translate>Firmware version</span>
-            {{version | async | cuversion}}
-          </h3>
-        </ion-label>
-        <ion-icon slot="end" [name]="mode ? 'caret-down-sharp' : 'caret-up-sharp'"></ion-icon>
-      </ion-item>
-      <div *ngIf="mode">
-        <ion-item-group>
-          <ion-menu-toggle auto-hide="false">
-            <ion-item button [disabled]="!cu" (click)="startPractice()">
-              <ion-icon name="speedometer-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Free Practice' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button [disabled]="!cu" (click)="startQualifying()">
-              <ion-icon name="stopwatch-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Qualifying' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button [disabled]="!cu" (click)="startRace()">
-              <ion-icon name="trophy-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Race' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-item-group>
-        <ion-item-group>
-          <ion-menu-toggle auto-hide="false">
-            <ion-item button routerLink="/drivers">
-              <ion-icon name="people-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Drivers' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button [disabled]="!cu" routerLink="/tuning">
-              <ion-icon name="build-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Tuning' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-item-group>
-        <ion-item-group>
-          <ion-menu-toggle>
-            <ion-item button routerLink="/settings">
-              <ion-icon name="settings-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Settings' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-          <ion-item button (click)="exitApp()" *ngIf="exitApp">
-            <ion-icon name="exit-sharp" slot="start"></ion-icon>
-            <ion-label>{{'Exit' | translate}}</ion-label>
+  <ion-content class="ol-menu">
+    <div class="brand">
+      <span class="checker" aria-hidden="true"></span>
+      <span class="ol-display">Open Lap</span>
+    </div>
+
+    <button type="button" class="connection" [class.connected]="cu" (click)="onMenuToggle()">
+      <span class="status-icon" aria-hidden="true">
+        <ion-icon [name]="cu ? 'link-sharp' : 'unlink-sharp'"></ion-icon>
+      </span>
+      <span class="details">
+        <span class="name">{{cu ? cu.peripheral.name : ('No connection' | translate)}}</span>
+        <span class="sub" *ngIf="cu">
+          <span translate>Firmware version</span> {{version | async | cuversion}}
+        </span>
+        <span class="sub" *ngIf="cu?.peripheral.address">{{cu.peripheral.address}}</span>
+      </span>
+      <ion-icon class="caret" [name]="mode ? 'caret-down-sharp' : 'caret-up-sharp'" aria-hidden="true"></ion-icon>
+    </button>
+
+    <ng-container *ngIf="mode">
+      <span class="ol-label section-label" translate>Session</span>
+      <ion-menu-toggle auto-hide="false">
+        <div class="sessions">
+          <button type="button" class="session" [class.active]="activeSession == 'practice'"
+                  [attr.aria-current]="activeSession == 'practice' ? 'page' : null"
+                  [disabled]="!cu" (click)="startPractice()">
+            <ion-icon name="speedometer-sharp" aria-hidden="true"></ion-icon>
+            <span>{{'Free Practice' | translate}}</span>
+          </button>
+          <button type="button" class="session" [class.active]="activeSession == 'qualifying'"
+                  [attr.aria-current]="activeSession == 'qualifying' ? 'page' : null"
+                  [disabled]="!cu" (click)="startQualifying()">
+            <ion-icon name="stopwatch-sharp" aria-hidden="true"></ion-icon>
+            <span>{{'Qualifying' | translate}}</span>
+          </button>
+          <button type="button" class="session" [class.active]="activeSession == 'race'"
+                  [attr.aria-current]="activeSession == 'race' ? 'page' : null"
+                  [disabled]="!cu" (click)="startRace()">
+            <ion-icon name="trophy-sharp" aria-hidden="true"></ion-icon>
+            <span>{{'Race' | translate}}</span>
+          </button>
+        </div>
+      </ion-menu-toggle>
+
+      <span class="ol-label section-label" translate>Paddock</span>
+      <ion-list lines="full">
+        <ion-menu-toggle auto-hide="false">
+          <ion-item button detail="true" routerLink="/championship">
+            <ion-icon name="podium-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Championship' | translate}}</ion-label>
           </ion-item>
-        </ion-item-group>
-      </div>
-      <div *ngIf="!mode">
-        <ion-item-group *ngIf="open">
-          <connections [selected]="cu?.peripheral"></connections>
-        </ion-item-group>
-        <ion-item-group *ngIf="cu">
-          <ion-item button (click)="reconnect()">
-            <ion-icon name="refresh-sharp" slot="start"></ion-icon>
-            <ion-label>{{'Reconnect' | translate}}</ion-label>
+          <ion-item button detail="true" routerLink="/tracks">
+            <ion-icon name="flag-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Tracks' | translate}}</ion-label>
           </ion-item>
-        </ion-item-group>
-      </div>
-    </ion-list>
+          <ion-item button detail="true" routerLink="/drivers">
+            <ion-icon name="people-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Drivers' | translate}}</ion-label>
+          </ion-item>
+          <ion-item button detail="true" [disabled]="!cu" routerLink="/tuning">
+            <ion-icon name="build-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Tuning' | translate}}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+
+      <ion-list lines="full" class="footer-list">
+        <ion-menu-toggle>
+          <ion-item button detail="true" routerLink="/settings">
+            <ion-icon name="settings-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Settings' | translate}}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-item button (click)="exitApp()" *ngIf="exitApp">
+          <ion-icon name="exit-sharp" slot="start"></ion-icon>
+          <ion-label>{{'Exit' | translate}}</ion-label>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <ng-container *ngIf="!mode">
+      <span class="ol-label section-label" translate>Connection</span>
+      <ion-list lines="full" *ngIf="open">
+        <connections [selected]="cu?.peripheral"></connections>
+      </ion-list>
+      <ion-list lines="full" *ngIf="cu">
+        <ion-item button (click)="reconnect()">
+          <ion-icon name="refresh-sharp" slot="start"></ion-icon>
+          <ion-label>{{'Reconnect' | translate}}</ion-label>
+        </ion-item>
+      </ion-list>
+    </ng-container>
   </ion-content>
 </ion-menu>

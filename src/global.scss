@@ -25,30 +25,218 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
+/* ==========================================================================
+ * "Pit Wall" theme — see src/theme/variables.scss for the tokens
+ * ========================================================================== */
+
+body {
+    font-family: var(--ol-font-body);
+    background: var(--ol-bg);
+}
+
 a {
-    color: var(--ion-text-color);
+    color: var(--ol-accent-text);
 }
 
-ion-badge.tuning {
-    width: 2em !important;
+/* reusable type styles */
+.ol-label {
+    font-family: var(--ol-font-display);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ol-muted);
 }
 
-/* highlighting */
-ion-item {
-    --highlight-color-focused: var(--ion-text-color);
-    --highlight-color-valid: var(--ion-text-color);
+.ol-display {
+    font-family: var(--ol-font-display);
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
-/* make list headers stand apart */
+.ol-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- toolbars --------------------------------------------------------- */
+
+ion-toolbar {
+    --min-height: 64px;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --border-color: var(--ol-line);
+}
+
+ion-title {
+    font-family: var(--ol-font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: 24px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+/* square-ish dark icon buttons, big enough for gloves (the double class beats
+   Ionic's own `.sc-ion-buttons-md-s .button-clear` rule) */
+ion-toolbar ion-buttons ion-button.in-toolbar.in-buttons,
+ion-toolbar ion-menu-button,
+ion-toolbar ion-back-button {
+    --background: var(--ol-control);
+    --background-hover: var(--ol-raised);
+    --background-activated: var(--ol-raised);
+    --border-radius: 12px !important;  /* Ionic makes icon-only toolbar buttons round */
+    --color: var(--ol-text);
+    --padding-start: 0;
+    --padding-end: 0;
+    min-width: 48px;
+    height: 48px;
+    margin: 0 4px;
+}
+
+/* buttons with a text label (Start, OK, Cancel, CODE…): padded pills; this must
+   be at least as specific as the icon-button rule above, which zeroes padding */
+ion-toolbar ion-buttons ion-button.in-toolbar.in-buttons:not(.button-has-icon-only) {
+    --padding-start: 18px;
+    --padding-end: 18px;
+    min-width: 88px;
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+ion-toolbar ion-buttons ion-button.in-toolbar.in-buttons:not(.button-has-icon-only) ion-icon[slot=end] {
+    margin-inline-start: 8px;
+    margin-inline-end: -2px;
+    font-size: 20px;
+}
+
+/* the toolbar's main action (e.g. Start) */
+ion-toolbar ion-buttons ion-button.in-toolbar.in-buttons.primary-action {
+    --background: var(--ol-accent);
+    --background-hover: var(--ion-color-primary-shade);
+    --background-activated: var(--ion-color-primary-shade);
+    --color: #fff;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 18px;
+}
+
+ion-toolbar ion-buttons ion-button[disabled] {
+    opacity: 0.45;
+}
+
+/* --- lists as cards --------------------------------------------------- */
+
+/* lists are rounded cards, centred at a readable width on tablets */
+ion-content ion-list.list-md,
+ion-content ion-list.list-ios,
+ion-content > ion-reorder-group {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    max-width: 760px;
+    background: var(--ol-panel);
+    border: 1px solid var(--ol-line);
+    border-radius: var(--ol-radius);
+    margin: 12px auto;
+    padding: 0;
+    overflow: hidden;
+}
+
 ion-list-header {
-    --color: var(--ion-color-primary);
+    --background: transparent;
+    --color: var(--ol-muted);
+    min-height: 40px;
+    font-family: var(--ol-font-display);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
 
-/* make item groups stand apart in menus */
-ion-menu {
-    ion-item-group + ion-item-group {
-        border-top: 1px solid /*$list-md-border-color*/;
-    }
+ion-item {
+    --background: var(--ol-panel);
+    --border-color: var(--ol-line);
+    --min-height: 56px;
+    --highlight-color-focused: var(--ol-text);
+    --highlight-color-valid: var(--ol-text);
+    --ripple-color: var(--ol-muted);
+    font-size: 17px;
+}
+
+ion-item:last-child {
+    --border-width: 0;
+    --inner-border-width: 0;
+}
+
+ion-note {
+    color: var(--ol-muted);
+    font-size: 15px;
+}
+
+ion-label h2 {
+    font-weight: 700;
+}
+
+ion-label p {
+    color: var(--ol-muted) !important;
+}
+
+/* --- controls --------------------------------------------------------- */
+
+ion-button {
+    --border-radius: 12px;
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    min-height: 44px;
+}
+
+ion-toggle {
+    --track-background: var(--ol-line-strong);
+    --track-background-checked: var(--ol-accent);
+    --handle-background: var(--ol-text);
+    --handle-background-checked: #fff;
+}
+
+ion-checkbox {
+    --checkbox-background-checked: var(--ol-accent);
+    --border-color-checked: var(--ol-accent);
+}
+
+ion-segment {
+    --background: var(--ol-panel);
+    border-radius: 12px;
+    padding: 4px;
+    margin: 0 8px 10px;
+    width: calc(100% - 16px);
+}
+
+ion-segment-button {
+    --background: transparent;
+    --background-checked: var(--ol-raised);
+    --indicator-color: transparent;
+    --color: var(--ol-muted);
+    --color-checked: var(--ol-text);
+    --border-radius: 9px;
+    min-height: 40px;
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+ion-segment-button::part(indicator) {
+    display: none;
+}
+
+ion-range {
+    --bar-background: var(--ol-line-strong);
+    --bar-background-active: var(--ol-accent);
+    --knob-background: var(--ol-text);
 }
 
 /* indicate "pristine" range values (tuning only?) */
@@ -68,6 +256,198 @@ ion-input.right-align {
         text-align: right;
     }
 }
+
+ion-badge.tuning {
+    width: 2em !important;
+}
+
+/* --- overlays --------------------------------------------------------- */
+
+ion-menu {
+    --background: var(--ol-bg);
+    --width: 360px;
+}
+
+ion-popover {
+    --background: var(--ol-panel);
+    --box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --width: 260px;
+    ion-list.list-md,
+    ion-list.list-ios {
+        background: transparent;
+        border: 0;
+        margin: 0;
+        padding: 4px 0;
+    }
+    ion-item {
+        --background: transparent;
+        --min-height: 52px;
+    }
+}
+
+ion-popover::part(content) {
+    border: 1px solid var(--ol-line);
+    border-radius: var(--ol-radius);
+}
+
+ion-modal {
+    --background: var(--ol-bg);
+}
+
+/*
+ * Alerts (New track, Rename, Delete…, and ion-select's alert picker).
+ * ion-alert uses scoped (not shadow) styles like `.alert-title.sc-ion-alert-md`,
+ * so these rules repeat a class (e.g. `.alert-title.alert-title`) to outrank them.
+ */
+/* .alert-md/.alert-ios: beat Ionic's own `.sc-ion-alert-*-h` variable defaults */
+ion-alert.alert-md,
+ion-alert.alert-ios {
+    --background: var(--ol-panel);
+    --max-width: 440px;
+    --min-width: 320px;
+    --backdrop-opacity: 0.7;
+}
+
+ion-alert {
+    font-family: var(--ol-font-body);
+
+    .alert-wrapper.alert-wrapper {
+        background: var(--ol-panel);
+        border: 1px solid var(--ol-line-strong);
+        border-top: 3px solid var(--ol-accent);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .alert-head.alert-head {
+        padding: 22px 22px 6px;
+        text-align: left;
+    }
+    .alert-title.alert-title {
+        margin: 0;
+        color: var(--ol-text);
+        font-family: var(--ol-font-display);
+        font-weight: 800;
+        font-style: italic;
+        font-size: 24px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+    .alert-sub-title.alert-sub-title {
+        color: var(--ol-muted);
+        font-size: 16px;
+    }
+    .alert-message.alert-message {
+        padding: 8px 22px 12px;
+        color: var(--ol-text-2);
+        font-size: 18px;
+        line-height: 1.4;
+    }
+    .alert-input-group.alert-input-group {
+        padding: 8px 22px 12px;
+    }
+    .alert-input.alert-input {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 52px;
+        margin: 0;
+        padding: 12px 14px;
+        border: 1px solid var(--ol-line-strong);
+        border-radius: 12px;
+        background: var(--ol-control);
+        color: var(--ol-text);
+        font-family: var(--ol-font-body);
+        font-size: 19px;
+        font-weight: 600;
+    }
+    .alert-input.alert-input:focus {
+        border-color: var(--ol-accent);
+        box-shadow: 0 0 0 3px rgba(232, 32, 42, 0.25);
+        outline: none;
+    }
+    .alert-input.alert-input::placeholder {
+        color: var(--ol-faint);
+    }
+
+    /* radio / checkbox pickers (ion-select with the alert interface) */
+    .alert-radio-group.alert-radio-group,
+    .alert-checkbox-group.alert-checkbox-group {
+        border-top: 1px solid var(--ol-line);
+        border-bottom: 1px solid var(--ol-line);
+    }
+    .alert-radio-label.alert-radio-label,
+    .alert-checkbox-label.alert-checkbox-label {
+        color: var(--ol-text);
+        font-size: 18px;
+        font-weight: 600;
+    }
+    .alert-radio-button.alert-radio-button,
+    .alert-checkbox-button.alert-checkbox-button {
+        min-height: 52px;
+    }
+
+    /* buttons: rounded pills; Cancel muted, destructive red, the rest in the accent */
+    .alert-button-group.alert-button-group {
+        gap: 8px;
+        padding: 10px 14px 16px;
+        justify-content: flex-end;
+    }
+    .alert-button.alert-button {
+        min-height: 48px;
+        margin: 0;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--ol-accent-text);
+        font-family: var(--ol-font-display);
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+    .alert-button.alert-button:hover,
+    .alert-button.alert-button.ion-activated {
+        background: var(--ol-control);
+    }
+    .alert-button.alert-button-role-cancel {
+        color: var(--ol-muted);
+    }
+    .alert-button.alert-button-role-destructive {
+        color: var(--ol-red);
+    }
+
+    /* option lists (e.g. Rename / Clear record / Delete / Cancel) stack full width */
+    .alert-button-group-vertical.alert-button-group-vertical {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding-top: 6px;
+        .alert-button.alert-button {
+            background: var(--ol-control);
+            .alert-button-inner {
+                justify-content: flex-start;
+            }
+        }
+        .alert-button.alert-button-role-cancel {
+            background: transparent;
+            .alert-button-inner {
+                justify-content: center;
+            }
+        }
+    }
+}
+
+ion-toast {
+    --background: var(--ol-raised);
+    --color: var(--ol-text);
+    --border-radius: 12px;
+    --box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+}
+
+/* --- page-specific helpers -------------------------------------------- */
 
 /* drivers menu items */
 ion-item.driver {
@@ -102,14 +482,15 @@ ion-title {
     }
 }
 
-/* prevent ripple effect with primary color (blue) for non-textual buttons */
-ion-button.icon-only {
-    --ripple-color: var(--ion-color-medium);
+@media (prefers-reduced-motion: reduce) {
+    ion-title checkerboard {
+        animation: none;
+    }
 }
 
-/* https://github.com/ionic-team/ionic/issues/18570 */
-ion-button {
-    --background-hover:transparent !important;
+/* prevent ripple effect with primary color for non-textual buttons */
+ion-button.icon-only {
+    --ripple-color: var(--ion-color-medium);
 }
 
 /* prevent modal from extending to right in full screen mode, overlapping Android soft buttons */
@@ -118,8 +499,18 @@ ion-button {
         --width: 600px;
         --ion-safe-area-right: 0px;
         --ion-safe-area-left: 0px;
-        --border-radius: 2px;
-        --box-shadow: 0 28px 48px rgba(0, 0, 0, 0.4);
+        --border-radius: 16px;
+        --box-shadow: 0 28px 48px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* tablets (e.g. Galaxy Tab Active5): dialogs as centred cards */
+@media only screen and (min-width: 768px) and (min-height: 601px) {
+    ion-modal {
+        --width: 560px;
+        --height: min(860px, 92vh);
+        --border-radius: 20px;
+        --box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
     }
 }
 

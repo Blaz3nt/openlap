@@ -22,6 +22,10 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   @Input() cancel: () => void;
 
+  @Input() canAddToChampionship: boolean;
+
+  @Input() addToChampionship: () => void;
+
   options = new Options();
 
   private subscription: Subscription;
@@ -106,6 +110,12 @@ export class RmsMenu implements OnDestroy, OnInit  {
       } else {
         this.cancel();
       }
+    });
+  }
+
+  onAddToChampionship() {
+    this.dismiss().then(() => {
+      this.addToChampionship();
     });
   }
 

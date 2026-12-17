@@ -1,0 +1,72 @@
+:host {
+    display: contents;
+}
+
+.race-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    font-style: normal;
+}
+
+/* session type as a slanted badge; red for races */
+.mode {
+    flex: none;
+    display: inline-block;
+    padding: 5px 16px;
+    transform: skewX(-12deg);
+    background: var(--ol-raised);
+    color: var(--ol-text);
+    font-family: var(--ol-font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.mode.race {
+    background: var(--ol-accent);
+    color: #fff;
+}
+
+.laps {
+    font-family: var(--ol-font-display);
+    font-weight: 800;
+    font-style: normal;
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.timer {
+    margin-left: auto;
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: var(--ol-control);
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-style: normal;
+    font-size: 26px;
+}
+
+checkerboard {
+    color: var(--ol-text);
+}
+
+@media (max-width: 640px) {
+    .mode {
+        font-size: 15px;
+        padding: 4px 10px;
+    }
+    .laps {
+        font-size: 22px;
+    }
+    .timer {
+        font-size: 18px;
+        padding: 4px 8px;
+    }
+}

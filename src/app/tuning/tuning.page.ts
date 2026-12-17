@@ -2,15 +2,15 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 
 import { PopoverController } from '@ionic/angular';
 
-import { Observable, Subject, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription, firstValueFrom } from 'rxjs';
 import { debounceTime, filter, groupBy, map, mergeMap, switchMap } from 'rxjs/operators';
 
-import { AppSettings, Driver, Options } from '../app-settings';
+import { AppSettings, Driver, Options, Tuning } from '../app-settings';
 import { AppService, ControlUnitService, LoggingService } from '../services';
 
 import { TuningMenu } from './tuning.menu';
 
-// TODO: store with CU or settings?
+// null: unknown; the CU can't report these, so values come from what this app last sent
 function createModels() {
   return [0, 1, 2, 3, 4, 5].map(id => ({
     id: id,
@@ -22,6 +22,7 @@ function createModels() {
 
 @Component({
     templateUrl: 'tuning.page.html',
+    styleUrls: ['tuning.page.scss'],
     standalone: false
 })
 export class TuningPage implements OnDestroy, OnInit {
@@ -58,8 +59,11 @@ export class TuningPage implements OnDestroy, OnInit {
 
   private subscription: Subscription;
 
+  // when values were last sent from this app (null: never)
+  lastSent: number = null;
+
   constructor(private logger: LoggingService, private cu: ControlUnitService, private popover: PopoverController,
-    private ref: ChangeDetectorRef, app: AppService, settings: AppSettings
+    private ref: ChangeDetectorRef, app: AppService, private settings: AppSettings
   ) {
     this.connected = cu.pipe(
       filter(cu => !!cu),
@@ -72,6 +76,7 @@ export class TuningPage implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
+    this.loadRemembered();
     this.subscription = this.subject.pipe(
       groupBy(event => event.id),
       mergeMap(group => group.pipe(debounceTime(400)))
@@ -91,6 +96,40 @@ export class TuningPage implements OnDestroy, OnInit {
           break;
         }
       }
+      this.remember();
+    });
+  }
+
+  // show the values last sent from this app, since the CU can't report them
+  private async loadRemembered() {
+    try {
+      const tuning = await firstValueFrom(this.settings.getTuning());
+      tuning.cars.forEach((car, id) => {
+        const model = this.models[id];
+        if (car && model) {
+          model.speed = car.speed ?? null;
+          model.brake = car.brake ?? null;
+          model.fuel = car.fuel ?? null;
+        }
+      });
+      this.lastSent = tuning.updated ?? null;
+      this.ref.detectChanges();
+    } catch (error) {
+      this.logger.error('Error loading remembered tuning', error);
+    }
+  }
+
+  private remember() {
+    if (!this.cu.value) {
+      return;  // nothing was actually sent
+    }
+    const tuning = Object.assign(new Tuning(), {
+      cars: this.models.map(m => ({speed: m.speed, brake: m.brake, fuel: m.fuel})),
+      updated: Date.now()
+    });
+    this.lastSent = tuning.updated;
+    this.settings.setTuning(tuning).catch(error => {
+      this.logger.error('Error saving tuning', error);
     });
   }
 
@@ -111,6 +150,7 @@ export class TuningPage implements OnDestroy, OnInit {
         this.cu.value?.setFuel(model.id, model.fuel);
       }
     }
+    this.remember();
   }
 
   showMenu(event) {

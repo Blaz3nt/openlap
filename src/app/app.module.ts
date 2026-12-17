@@ -26,10 +26,12 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { BackendModule } from './backend';
+import { ChampionshipModule } from './championship';
 import { DriversModule } from './drivers';
 import { MenuModule } from './menu';
 import { RmsModule } from './rms';
 import { SharedModule } from './shared';
+import { TracksModule } from './tracks';
 import { TuningModule } from './tuning';
 
 import { LoggingService } from './services';
@@ -64,10 +66,12 @@ export function swRegistrationOptions(platform: Platform) {
     IonicModule.forRoot(),
     IonicStorageModule.forRoot(/* TODO: config */),
     BackendModule,
+    ChampionshipModule,
     DriversModule,
     MenuModule,
     RmsModule,
     SharedModule,
+    TracksModule,
     TuningModule,
     AppRoutingModule,
     ServiceWorkerModule.register('ngsw-worker.js')

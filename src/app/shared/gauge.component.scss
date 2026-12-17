@@ -1,7 +1,26 @@
-span { 
-    display: inline-block; 
-    background: linear-gradient(to right, red, #ee0 25%, green 50%, darkGreen);
-    background-clip: content-box; 
-    min-height: 0.8em; 
-    width: 100%; 
+:host {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.09em;
+    height: 0.75em;
+    width: 100%;
+}
+
+.seg {
+    flex: 1 1 0;
+    height: 100%;
+    border-radius: 0.06em;
+    background: var(--ol-raised);
+}
+
+.seg.on.ok {
+    background: var(--ol-green);
+}
+
+.seg.on.low {
+    background: var(--ol-amber);
+}
+
+.seg.on.critical {
+    background: var(--ol-red);
 }

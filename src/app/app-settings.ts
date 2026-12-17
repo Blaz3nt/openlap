@@ -47,6 +47,7 @@ const NOTIFICATIONS = {
   pitenter: false,
   pitexit: false,
   timeout: true,
+  trackrecord: true,
   yellowflag: true
 };
 
@@ -126,6 +127,69 @@ export class RaceOptions {
   minLapTime = 500;  // FIXME: Configurable?
 }
 
+export interface ChampionshipResult {
+  id: number;  // car/controller ID (0-7)
+  name?: string;  // driver name at time of the round
+  position: number;  // 0-based finishing position
+  laps: number;
+  time: number;
+  bestlap?: number;
+  fastest?: boolean;  // set fastest lap of the round
+}
+
+export interface ChampionshipRound {
+  date: number;  // epoch milliseconds
+  laps: number;  // race setting, 0 for time races
+  time: number;  // race setting, 0 for lap races
+  results: ChampionshipResult[];
+}
+
+export class Championship {
+  id: string;
+  name: string;
+  created: number;  // epoch milliseconds
+  points = [25, 18, 15, 12, 10, 8, 6, 4];
+  fastestLap = 0;  // bonus points for fastest lap
+  rounds: ChampionshipRound[] = [];
+}
+
+export class Championships {
+  current?: string;  // ID of the championship races are added to
+  championships: Championship[] = [];
+}
+
+// The Control Unit can't report a car's speed, brake or fuel tank settings, so
+// the app remembers the values it last sent (null: never set from this app).
+export interface CarTuning {
+  speed: number;
+  brake: number;
+  fuel: number;
+}
+
+export class Tuning {
+  cars: CarTuning[] = [];
+  updated?: number;  // epoch milliseconds of the last value sent
+}
+
+export interface TrackRecord {
+  time: number;  // lap time in milliseconds
+  name?: string;  // driver name
+  car: number;  // car/controller ID (0-7)
+  date: number;  // epoch milliseconds
+  mode: 'practice' | 'qualifying' | 'race';
+}
+
+export interface Track {
+  id: string;
+  name: string;
+  record?: TrackRecord;
+}
+
+export class Tracks {
+  current?: string;  // ID of the track currently set up
+  tracks: Track[] = [];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -135,6 +199,40 @@ export class AppSettings {
 
   clear() {
     return this.settings.clear();
+  }
+
+  getChampionships(): Observable<Championships> {
+    return this.settings.observe('championships').pipe(
+      map(value => {
+        const result = Object.assign(new Championships(), value);
+        result.championships = result.championships.map(c => Object.assign(new Championship(), c));
+        return result;
+      })
+    );
+  }
+
+  setChampionships(value: Championships) {
+    return this.settings.set('championships', value);
+  }
+
+  getTuning(): Observable<Tuning> {
+    return this.settings.observe('tuning').pipe(
+      map(value => Object.assign(new Tuning(), value))
+    );
+  }
+
+  setTuning(value: Tuning) {
+    return this.settings.set('tuning', value);
+  }
+
+  getTracks(): Observable<Tracks> {
+    return this.settings.observe('tracks').pipe(
+      map(value => Object.assign(new Tracks(), value))
+    );
+  }
+
+  setTracks(value: Tracks) {
+    return this.settings.set('tracks', value);
   }
 
   getConnection(): Observable<Connection> {

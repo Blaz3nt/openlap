@@ -2,9 +2,21 @@ import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/cor
 
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
-import { IonInput, IonToggle, ModalController } from '@ionic/angular';
+import { IonInput, IonSelect, IonToggle, ModalController } from '@ionic/angular';
 
-import { RaceOptions } from '../app-settings';
+import { TranslateService } from '@ngx-translate/core';
+
+import { combineLatest, firstValueFrom } from 'rxjs';
+
+import { AppSettings, Driver, RaceOptions, Tracks } from '../app-settings';
+import { getDriverCode } from '../drivers/driver-code';
+import { addTrack, getCurrentTrack } from '../tracks/tracks';
+import { I18nAlertService, LoggingService } from '../services';
+
+const NEW_DRIVER = '__new_driver__';  // ion-select value for "New driver…"
+const NEW_TRACK = '__new_track__';  // ion-select value for "New track…"
+
+const MAX_DRIVERS = 6;  // cars 7 and 8 are Autonomous Car and Pace Car
 
 function formatTime(milliseconds: number) {
   const h = Math.floor(milliseconds / 3600000);
@@ -79,7 +91,7 @@ function createRaceForm(fb: FormBuilder, params: Record<string, any>) {
 })
 export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
-  @Input() mode: 'qualifying' | 'race';
+  @Input() mode: 'practice' | 'qualifying' | 'race';
   @Input() laps: number;
   @Input() time: number;
   @Input() pause: boolean;
@@ -98,15 +110,180 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @ViewChild('pause', { static: true }) pauseToggle: IonToggle;
 
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
-  
-  constructor(private fb: FormBuilder, private mod: ModalController) {
-  }
+
+  readonly newDriver = NEW_DRIVER;
+  readonly newTrack = NEW_TRACK;
+
+  // who's driving which car; null until loaded
+  driverList: Driver[] = null;
+
+  // known driver names: current car names plus everyone in the championship
+  roster: string[] = [];
+
+  private driversChanged = false;
+
+  // tracks, for choosing which track records are saved to; null until loaded
+  tracks: Tracks = null;
+
+  private tracksChanged = false;
+
+  constructor(
+    private fb: FormBuilder,
+    private mod: ModalController,
+    private settings: AppSettings,
+    private alert: I18nAlertService,
+    private logger: LoggingService,
+    private translate: TranslateService)
+  {}
 
   ngOnInit() {
     if (this.mode == 'race') {
       this.form = createRaceForm(this.fb, this);
+    } else if (this.mode == 'practice') {
+      // no race options to set; "drivers" stays empty so all six cars are listed
+      this.form = this.fb.group({drivers: new FormControl('')});
     } else {
       this.form = createQualifyingForm(this.fb, this);
+    }
+    this.loadDrivers().catch(error => {
+      this.logger.error('Error loading drivers', error);
+    });
+    firstValueFrom(this.settings.getTracks()).then(tracks => {
+      this.tracks = tracks;
+    }).catch(error => {
+      this.logger.error('Error loading tracks', error);
+    });
+  }
+
+  get currentTrack() {
+    return this.tracks ? getCurrentTrack(this.tracks) : undefined;
+  }
+
+  onChangeTrack(event) {
+    const value: string = event.detail.value;
+    const select: IonSelect = event.target;
+    if (value == NEW_TRACK) {
+      select.value = this.tracks.current || '';  // in case the prompt is cancelled
+      this.promptNewTrack();
+    } else if ((value || '') != (this.tracks.current || '')) {
+      this.tracks = Object.assign(new Tracks(), this.tracks, {current: value || undefined});
+      this.tracksChanged = true;
+    }
+  }
+
+  private async promptNewTrack() {
+    const placeholder = await firstValueFrom(this.translate.get('Track name'));
+    return this.alert.show({
+      header: 'New track',
+      inputs: [{name: 'name', type: 'text', placeholder: placeholder}],
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'OK',
+        handler: data => {
+          const name = (data?.name || '').trim();
+          if (name) {
+            this.tracks = addTrack(this.tracks, name);
+            this.tracksChanged = true;
+          }
+        }
+      }]
+    });
+  }
+
+  get cars() {
+    const n = parseInt(this.form.get('drivers').value) || MAX_DRIVERS;
+    return this.driverList ? this.driverList.slice(0, n).map((driver, id) => ({driver, id})) : [];
+  }
+
+  trackCar(_: number, car: {id: number}) {
+    return car.id;
+  }
+
+  onChangeDriver(id: number, event) {
+    const value: string = event.detail.value;
+    const select: IonSelect = event.target;
+    if (value == NEW_DRIVER) {
+      select.value = this.driverList[id].name || '';  // in case the prompt is cancelled
+      this.promptNewDriver(id);
+    } else if ((value || '') != (this.driverList[id].name || '')) {
+      this.assignDriver(id, value);
+    }
+  }
+
+  private async promptNewDriver(id: number) {
+    const placeholder = await firstValueFrom(this.translate.get('Name'));
+    return this.alert.show({
+      header: 'New driver',
+      inputs: [{name: 'name', type: 'text', placeholder: placeholder}],
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'OK',
+        handler: data => {
+          const name = (data?.name || '').trim();
+          if (name) {
+            this.assignDriver(id, name);
+          }
+        }
+      }]
+    });
+  }
+
+  // Put a driver in a car. If they are already in another car, the two swap.
+  private assignDriver(id: number, name: string) {
+    const drivers = this.driverList.map(d => Object.assign({}, d));
+    const key = (name || '').trim().toLowerCase();
+    const other = key ? drivers.findIndex((d, i) => i != id && (d.name || '').trim().toLowerCase() == key) : -1;
+    if (other != -1) {
+      drivers[other].name = drivers[id].name;
+    }
+    drivers[id].name = name || undefined;
+    // recompute codes for the changed cars, keeping all codes unique; clear their old
+    // codes first, so a swapped driver can keep their code (e.g. MAX moving cars)
+    const changed = other != -1 ? [id, other] : [id];
+    for (const i of changed) {
+      drivers[i].code = undefined;
+    }
+    for (const i of changed) {
+      drivers[i].code = getDriverCode(drivers[i].name, drivers.filter((_, j) => j != i).map(d => d.code));
+    }
+    this.driverList = drivers;
+    this.addToRoster(name);
+    this.driversChanged = true;
+  }
+
+  private addToRoster(name: string) {
+    name = (name || '').trim();
+    if (name && !this.roster.some(n => n.toLowerCase() == name.toLowerCase())) {
+      this.roster = [...this.roster, name].sort((a, b) => a.localeCompare(b));
+    }
+  }
+
+  private async loadDrivers() {
+    const [drivers, championships] = await firstValueFrom(combineLatest([
+      this.settings.getDrivers(),
+      this.settings.getChampionships()
+    ]));
+    // unnamed cars are recorded in the championship as "Driver N"; don't offer those as people
+    const placeholders: string[] = await Promise.all(drivers.map((_, i) => {
+      return firstValueFrom(this.translate.get('Driver {{number}}', {number: i + 1}));
+    }));
+    const unnamed = new Set(placeholders.map(s => s.toLowerCase()));
+    const names = drivers.slice(0, MAX_DRIVERS).map(d => d.name);  // not Autonomous/Pace Car
+    for (const championship of championships.championships) {
+      for (const round of championship.rounds) {
+        names.push(...round.results.map(r => r.name));
+      }
+    }
+    this.driverList = drivers;
+    this.roster = [];
+    for (const name of names) {
+      if (name && !unnamed.has(name.trim().toLowerCase())) {
+        this.addToRoster(name);
+      }
     }
   }
 
@@ -170,7 +347,26 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     this.lapsInput.getInputElement().then(e => e.blur());
   }
 
-  onSubmit(options) {
+  async onSubmit(options) {
+    if (this.tracksChanged) {
+      try {
+        await this.settings.setTracks(this.tracks);
+      } catch (error) {
+        this.logger.error('Error saving tracks', error);
+      }
+    }
+    if (this.driversChanged) {
+      try {
+        await this.settings.setDrivers(this.driverList);
+      } catch (error) {
+        this.logger.error('Error saving drivers', error);
+      }
+    }
+    if (this.mode == 'practice') {
+      // free practice has fixed options; only the track and drivers were set here
+      this.mod.dismiss(new RaceOptions('practice'));
+      return;
+    }
     this.mod.dismiss(Object.assign(new RaceOptions(this.mode), {
       laps: parseInt(options.laps || '0'),
       time: parseTime(options.time || '0:00'),

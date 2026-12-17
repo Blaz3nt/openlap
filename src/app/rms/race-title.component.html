@@ -1,36 +1,25 @@
 <ion-title>
-  <checkerboard [cols]="9" [rows]="5" *ngIf="finished"></checkerboard>
-  <span [ngSwitch]="mode">
-    <ng-container *ngSwitchCase="'practice'">
-      <span translate>Free Practice</span>
-    </ng-container>
-    <ng-container *ngSwitchCase="'qualifying'">
-      <span translate>Qualifying</span>
-    </ng-container>
-    <ng-container *ngSwitchCase="'race'">
-      <span *ngIf="laps; else race">
-        <span *ngIf="laps.count; else race0">
-          <span *ngIf="laps.total; then race1; else race2"></span>
-          <ng-template #race1>
-            {{ 'Lap {' + '{count}' + '}/{' + '{total}' + '}' | translate:laps}}
-          </ng-template>
-          <ng-template #race2>
-            {{ 'Lap {' + '{count}' + '}' | translate:laps}}
-          </ng-template>
-        </span>
-        <ng-template #race0>
-          <span *ngIf="laps.total; else race">
-            {{ '{' + '{total}' + '} Laps' | translate:laps}}
-          </span>
-        </ng-template>
+  <div class="race-title">
+    <span class="mode" [ngSwitch]="mode" [class.race]="mode == 'race'">
+      <span *ngSwitchCase="'practice'">{{'Free Practice' | translate}}</span>
+      <span *ngSwitchCase="'qualifying'">{{'Qualifying' | translate}}</span>
+      <span *ngSwitchDefault>{{'Race' | translate}}</span>
     </span>
-      <ng-template #race>
-        <span translate>Race</span>
-      </ng-template>
+    <checkerboard [cols]="9" [rows]="5" *ngIf="finished"></checkerboard>
+    <ng-container *ngIf="mode == 'race' && laps">
+      <span class="laps" *ngIf="laps.count">
+        <span *ngIf="laps.total; else nototal">
+          {{ 'Lap {' + '{count}' + '}/{' + '{total}' + '}' | translate:laps}}
+        </span>
+        <ng-template #nototal>
+          {{ 'Lap {' + '{count}' + '}' | translate:laps}}
+        </ng-template>
+      </span>
+      <span class="laps" *ngIf="!laps.count && laps.total">
+        {{ '{' + '{total}' + '} Laps' | translate:laps}}
+      </span>
     </ng-container>
-  </span>
-  <checkerboard [cols]="9" [rows]="5" *ngIf="finished"></checkerboard>
-  <span *ngIf="time && !finished" style="float: right">
-    {{time | time:'h:mm:ss'}}
-  </span>
+    <checkerboard [cols]="9" [rows]="5" *ngIf="finished"></checkerboard>
+    <span class="timer ol-num" *ngIf="time && !finished">{{time | time:'h:mm:ss'}}</span>
+  </div>
 </ion-title>

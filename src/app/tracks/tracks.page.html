@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span translate>Tracks</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="primary-action" (click)="add()" [attr.aria-label]="'New track' | translate">
+        <ion-icon slot="icon-only" name="add-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="tracks">
+    <div *ngIf="!tracks.tracks.length" class="empty">
+      <p translate>No tracks yet. Add a track, and every lap faster than its record is saved and announced.</p>
+      <ion-button (click)="add()">
+        <ion-icon name="add-sharp" slot="start"></ion-icon>
+        <span translate>New track</span>
+      </ion-button>
+    </div>
+
+    <div class="track" *ngFor="let track of tracks.tracks" [class.current]="track.id == tracks.current"
+         role="button" tabindex="0" (click)="select(track)" (keydown.enter)="select(track)"
+         [attr.aria-pressed]="track.id == tracks.current">
+      <div class="head">
+        <span class="name">{{track.name}}</span>
+        <span class="badge" *ngIf="track.id == tracks.current" translate>Selected</span>
+        <ion-button fill="clear" color="medium" (click)="showOptions(track, $event)" [attr.aria-label]="track.name">
+          <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="record" *ngIf="track.record; else norecord">
+        <div class="time">
+          <span class="ol-label" translate>Track record</span>
+          <span class="value ol-num">{{track.record.time | time:'s.sss'}}</span>
+        </div>
+        <div class="holder">
+          <span class="driver">{{track.record.name}}</span>
+          <span class="date">{{track.record.date | date:'mediumDate'}}</span>
+        </div>
+      </div>
+      <ng-template #norecord>
+        <p class="norecord" translate>No record yet</p>
+      </ng-template>
+    </div>
+
+    <p *ngIf="tracks.tracks.length && !tracks.current" class="hint" translate>
+      Tap a track to set it up. Records are only saved for the selected track.
+    </p>
+  </div>
+</ion-content>

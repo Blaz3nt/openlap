@@ -1,0 +1,144 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span translate>Championship</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="createChampionship()" [attr.aria-label]="'New championship' | translate">
+        <ion-icon slot="icon-only" name="add-sharp"></ion-icon>
+      </ion-button>
+      <ion-button [disabled]="!championship" (click)="showOptions()">
+        <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="championship">
+    <ion-item lines="none" class="picker">
+      <ion-icon name="podium-sharp" slot="start"></ion-icon>
+      <ion-select interface="popover"
+                  [value]="championships.current"
+                  (ionChange)="onSelectChampionship($event)"
+                  [attr.aria-label]="'Championship' | translate">
+        <ion-select-option *ngFor="let c of championships.championships" [value]="c.id">{{c.name}}</ion-select-option>
+        <ion-select-option [value]="newChampionship">{{'New championship' | translate}}&hellip;</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="championship">
+    <ion-segment [(ngModel)]="segment">
+      <ion-segment-button value="standings">
+        <ion-label>{{'Standings' | translate}}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="rounds">
+        <ion-label>{{'Rounds' | translate}}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="scoring">
+        <ion-label>{{'Scoring' | translate}}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div *ngIf="!championship" class="ion-padding">
+    <p translate>No championship yet. Create one, then add races to it from the race menu.</p>
+    <ion-button (click)="createChampionship()">
+      <ion-icon name="add-sharp" slot="start"></ion-icon>
+      <span translate>New championship</span>
+    </ion-button>
+  </div>
+
+  <ng-container *ngIf="championship" [ngSwitch]="segment">
+
+  <div *ngSwitchCase="'standings'">
+    <div *ngIf="!standings.length" class="ion-padding">
+      <p translate>No rounds recorded yet. When a race has finished, choose "Add to championship" from the race menu.</p>
+    </div>
+    <div class="podium" *ngIf="podium.length">
+      <div class="step" *ngFor="let p of podium" [ngClass]="'p' + p.pos">
+        <span class="name">{{getName(p.standing.id, p.standing.name) || ('Driver {{number}}' | translate:{number: p.standing.id + 1})}}</span>
+        <span class="pts ol-num">{{p.standing.points}} <small>{{'Points' | translate}}</small></span>
+        <div class="block"><span>{{p.pos}}</span></div>
+      </div>
+    </div>
+    <ion-list *ngIf="rest.length">
+      <ion-list-header>
+        <span class="position">#</span>
+        <ion-label>{{'Driver' | translate}}</ion-label>
+        <ion-label class="stat">{{'Races' | translate}}</ion-label>
+        <ion-label class="stat">{{'Wins' | translate}}</ion-label>
+        <ion-label class="stat">{{'Points' | translate}}</ion-label>
+      </ion-list-header>
+      <ion-item *ngFor="let s of rest; index as i">
+        <span slot="start" class="position">{{i + 1 + podium.length}}</span>
+        <ion-label>{{getName(s.id, s.name) || ('Driver {{number}}' | translate:{number: s.id + 1})}}</ion-label>
+        <ion-label class="stat">{{s.races}}</ion-label>
+        <ion-label class="stat">{{s.wins}}</ion-label>
+        <ion-label class="stat points">{{s.points}}</ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <div *ngSwitchCase="'rounds'">
+    <div *ngIf="!championship.rounds.length" class="ion-padding">
+      <p translate>No rounds recorded yet. When a race has finished, choose "Add to championship" from the race menu.</p>
+    </div>
+    <ion-list *ngFor="let item of rounds; trackBy: trackRound">
+      <ion-list-header>
+        <ion-label>
+          {{'Round {{number}}' | translate:{number: item.index + 1} }}
+          <ion-note>
+            &middot; {{item.round.date | date:'short'}}
+            <span *ngIf="item.round.laps">&middot; {{'{{total}} Laps' | translate:{total: item.round.laps} }}</span>
+            <span *ngIf="!item.round.laps && item.round.time">&middot; {{item.round.time | time:'h:mm:ss'}}</span>
+          </ion-note>
+        </ion-label>
+        <ion-button (click)="deleteRound(item.index)">
+          <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+        </ion-button>
+      </ion-list-header>
+      <ion-item *ngFor="let r of item.round.results" lines="none">
+        <span slot="start" class="position">{{r.position + 1}}</span>
+        <outline [color]="getColor(r.id)" slot="start">{{r.id + 1}}</outline>
+        <ion-label>
+          {{getName(r.id, r.name) || ('Driver {{number}}' | translate:{number: r.id + 1})}}
+          <ion-icon *ngIf="r.fastest" name="stopwatch-sharp" color="tertiary"></ion-icon>
+        </ion-label>
+        <ion-label class="stat">{{r.laps}}</ion-label>
+        <ion-label class="stat points">+{{getPoints(r)}}</ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <ion-list *ngSwitchCase="'scoring'">
+    <ion-item>
+      <ion-input class="right-align"
+                 label="{{'Points per position' | translate}}"
+                 placeholder="25, 18, 15, 12, 10, 8, 6, 4"
+                 enterkeyhint="done"
+                 [value]="pointsText"
+                 (ionChange)="onChangePoints($event)">
+      </ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input class="right-align"
+                 label="{{'Points for fastest lap' | translate}}"
+                 placeholder="0"
+                 inputmode="numeric"
+                 enterkeyhint="done"
+                 [value]="championship.fastestLap"
+                 (ionChange)="onChangeFastestLap($event)">
+      </ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-note translate>Changes to the scoring apply to all recorded rounds.</ion-note>
+    </ion-item>
+  </ion-list>
+
+  </ng-container>
+
+</ion-content>

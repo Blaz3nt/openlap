@@ -2,7 +2,9 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 import { RmsPage } from './rms';
+import { ChampionshipPage } from './championship';
 import { DriversPage } from './drivers';
+import { TracksPage } from './tracks';
 import { TuningPage } from './tuning';
 
 const routes: Routes = [
@@ -16,8 +18,16 @@ const routes: Routes = [
     component: RmsPage
   },
   {
+    path: 'championship',
+    component: ChampionshipPage
+  },
+  {
     path: 'drivers',
     component: DriversPage
+  },
+  {
+    path: 'tracks',
+    component: TracksPage
   },
   {
     path: 'tuning',

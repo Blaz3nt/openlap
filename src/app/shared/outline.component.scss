@@ -1,22 +1,29 @@
+/* car number plate: dark plate framed in the car's colour */
 :host {
+    display: inline-flex;
     white-space: nowrap;
     padding: 0 !important;
+    vertical-align: middle;
 }
 
 :host[slot=start] {
-    white-space: nowrap;
-    margin-inline-end: 0.5em;
-    padding: 0 !important;
+    margin-inline-end: 14px;
 }
 
 div.outline {
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    color: var(--ion-background-color);
-    border-bottom-right-radius: 0.4em;
-    width: 1.65em !important;
-    min-height: 1.65em;
-    padding: 0 !important;
-    height: 100%;
+    box-sizing: border-box;
+    min-width: 1.9em;
+    height: 1.9em;
+    padding: 0 0.2em;
+    border: 0.14em solid var(--ol-line-strong);
+    border-radius: 0.3em;
+    background: var(--ol-raised);
+    color: var(--ol-text);
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
