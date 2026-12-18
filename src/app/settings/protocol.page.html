@@ -1,0 +1,79 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span>{{'Protocol monitor' | translate}}</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="togglePause()" [attr.aria-label]="(paused ? 'Resume' : 'Pause') | translate">
+        <ion-icon slot="icon-only" [name]="paused ? 'play-sharp' : 'pause-sharp'"></ion-icon>
+      </ion-button>
+      <ion-button (click)="share()" [disabled]="!entries.length" [attr.aria-label]="'Share' | translate">
+        <ion-icon slot="icon-only" name="share-social-sharp"></ion-icon>
+      </ion-button>
+      <ion-button (click)="clear()" [attr.aria-label]="'Clear' | translate">
+        <ion-icon slot="icon-only" name="trash-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="monitor">
+    <p class="intro" translate>
+      This only listens to the Control Unit; nothing new is sent. Watch the bytes marked unknown while you change things at the track, such as the fuel mode, the pit lane or the CODE button.
+    </p>
+
+    <p class="notice" *ngIf="!connected" translate>No connection</p>
+
+    <section class="panel" *ngIf="cells.length">
+      <div class="panel-head">
+        <span class="ol-label" translate>Status message</span>
+        <span class="count ol-num">{{received}}</span>
+      </div>
+      <div class="bytes">
+        <div class="cell" *ngFor="let cell of cells"
+             [ngClass]="cell.certainty" [class.recent]="isRecent(cell)"
+             [attr.title]="cell.label">
+          <span class="index ol-num">{{cell.index}}</span>
+          <span class="char">{{cell.char}}</span>
+          <span class="value ol-num">{{cell.value}}</span>
+          <span class="label">{{cell.label}}</span>
+          <span class="changes ol-num" *ngIf="cell.changes">{{cell.changes}}×</span>
+        </div>
+      </div>
+      <p class="decoded ol-num">{{decodedStatus}}</p>
+      <div class="legend">
+        <span class="known" translate>Known</span>
+        <span class="guess" translate>Documented, not used yet</span>
+        <span class="unknown" translate>Unknown</span>
+      </div>
+    </section>
+
+    <ion-list>
+      <ion-item>
+        <ion-toggle [(ngModel)]="logFuel">{{'Log fuel changes' | translate}}</ion-toggle>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="logTimers">{{'Log lap timings' | translate}}</ion-toggle>
+      </ion-item>
+    </ion-list>
+
+    <section class="panel log" *ngIf="entries.length">
+      <div class="panel-head">
+        <span class="ol-label" translate>Messages</span>
+      </div>
+      <div class="entry" *ngFor="let e of shownEntries" [ngClass]="e.kind">
+        <div class="line">
+          <span class="time ol-num">{{e.time | date:'HH:mm:ss.SSS'}}</span>
+          <span class="direction" [attr.aria-label]="e.direction == 'in' ? 'received' : 'sent'">{{e.direction == 'in' ? '↓' : '↑'}}</span>
+          <span class="kind">{{e.kind}}</span>
+          <span class="text">{{e.text}}</span>
+        </div>
+        <div class="raw ol-num">{{e.ascii}} &nbsp; {{e.hex}}</div>
+      </div>
+    </section>
+  </div>
+</ion-content>

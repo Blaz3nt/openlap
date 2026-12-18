@@ -44,6 +44,11 @@ export class DataView {
     return value;
   }
 
+  // a copy of the raw bytes, e.g. for inspecting unknown messages
+  getBytes(): number[] {
+    return Array.from(this.array);
+  }
+
   getUint8Array(byteOffset: number, byteLength: number): ArrayLike<number> {
     // TypedArray.map() not supported on Android
     let array = new Uint8Array(byteLength);

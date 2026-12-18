@@ -40,6 +40,9 @@ export class ControlUnit {
 
   private requests = new Array<DataView>();
 
+  // commands sent to the CU other than the regular status poll (for the protocol monitor)
+  private sent = new Subject<DataView>();
+
   private data: Connectable<DataView>;
 
   private status: Observable<DataView>;
@@ -233,8 +236,21 @@ export class ControlUnit {
     this.requests.push(DataView.from('J', ...args));
   }
 
+  // every raw message received from the CU (read-only, for the protocol monitor)
+  getRawData(): Observable<DataView> {
+    return this.data;
+  }
+
+  // every command sent to the CU except the regular status poll
+  getSentData(): Observable<DataView> {
+    return this.sent;
+  }
+
   private poll() {
     const request = this.requests.shift() || POLL_COMMAND;
+    if (request !== POLL_COMMAND) {
+      this.sent.next(request);
+    }
     this.connection.next(request.buffer);
   }
 

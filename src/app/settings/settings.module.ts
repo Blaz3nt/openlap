@@ -15,6 +15,7 @@ import { LicensesPage } from './licenses.page';
 import { LoggingMenu } from './logging.menu';
 import { LoggingPage } from './logging.page';
 import { NotificationsPage } from './notifications.page';
+import { ProtocolPage } from './protocol.page';
 import { SettingsPage } from './settings.page';
 import { VoicePage } from './voice.page';
 
@@ -48,6 +49,10 @@ const routes: Routes = [
     component: VoicePage
   },
   {
+    path: 'protocol',
+    component: ProtocolPage
+  },
+  {
     path: 'firmware',
     component: FirmwarePage,
     canDeactivate: [firmwareCanDeactivateGuard]
@@ -63,6 +68,7 @@ const routes: Routes = [
     LoggingMenu,
     LoggingPage,
     NotificationsPage,
+    ProtocolPage,
     VoicePage,
     SettingsPage
   ],
