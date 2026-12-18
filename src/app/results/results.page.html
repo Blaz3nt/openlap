@@ -1,0 +1,222 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/results"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span>{{(record ? modeName : 'Session report') | translate}}</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="!record" (click)="share()" [attr.aria-label]="'Share' | translate">
+        <ion-icon slot="icon-only" name="share-social-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="report" *ngIf="record; else missing">
+
+    <header class="summary">
+      <div class="where">
+        <span class="track">{{record.trackName || ('No track selected' | translate)}}</span>
+        <span class="when">{{record.date | date:'medium'}}</span>
+      </div>
+      <div class="what">
+        <span *ngIf="record.laps">{{'{{total}} Laps' | translate:{total: record.laps} }}</span>
+        <span *ngIf="record.time">{{record.time | time:'h:mm:ss'}}</span>
+        <span class="badge" *ngIf="!record.complete" translate>Not finished</span>
+      </div>
+    </header>
+
+    <!-- the top three -->
+    <div class="podium" *ngIf="drivers.length">
+      <div class="step" *ngFor="let d of drivers.slice(0, 3)" [ngClass]="'p' + d.position">
+        <span class="stripe" [style.background-color]="d.color"></span>
+        <span class="pos ol-display">{{d.position}}</span>
+        <span class="name">{{d.name}}</span>
+        <span class="value ol-num">
+          <ng-container *ngIf="isRace; else besttime">{{d.position == 1 ? (d.raceTime | time:'m:ss.sss') : d.gap}}</ng-container>
+          <ng-template #besttime>{{d.stats.best | time:'s.sss'}}</ng-template>
+        </span>
+      </div>
+    </div>
+
+    <!-- highlights: one number each -->
+    <div class="highlights" *ngIf="highlights.length">
+      <div class="tile" *ngFor="let h of highlights">
+        <span class="title"><ion-icon [name]="h.icon"></ion-icon>{{h.title}}</span>
+        <span class="value ol-num">{{h.value}}</span>
+        <span class="who"><span class="key" [style.background-color]="h.color"></span>{{h.name}}</span>
+        <span class="detail" *ngIf="h.detail">{{h.detail}}</span>
+      </div>
+    </div>
+
+    <!-- classification -->
+    <section class="card">
+      <h2 class="ol-label">{{'Classification' | translate}}</h2>
+      <div class="table-wrap">
+        <table class="classification">
+          <thead>
+            <tr>
+              <th class="num">{{'Pos' | translate}}</th>
+              <th class="driver">{{'Driver' | translate}}</th>
+              <th class="num" *ngIf="isRace">{{'Grid' | translate}}</th>
+              <th class="num">{{'Laps' | translate}}</th>
+              <th class="num">{{(isRace ? 'Time / Gap' : 'Gap') | translate}}</th>
+              <th class="num">{{'Best' | translate}}</th>
+              <th class="num">{{'Average' | translate}}</th>
+              <th class="num">{{'Consistency' | translate}}</th>
+              <th class="num">{{'Pits' | translate}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of drivers; trackBy: trackDriver" (click)="select(d)" [class.selected]="selected === d">
+              <td class="num pos">{{d.position}}</td>
+              <td class="driver">
+                <span class="stripe" [style.background-color]="d.color"></span>
+                <span class="name">{{d.name}}</span>
+                <span class="pb" *ngIf="d.personalBest && d.previousBest">PB</span>
+              </td>
+              <td class="num" *ngIf="isRace">
+                <ng-container *ngIf="d.grid !== undefined; else nogrid">
+                  {{d.grid}}
+                  <span class="moved up" *ngIf="d.gained > 0">&#9650;{{d.gained}}</span>
+                  <span class="moved down" *ngIf="d.gained < 0">&#9660;{{-d.gained}}</span>
+                </ng-container>
+                <ng-template #nogrid>&ndash;</ng-template>
+              </td>
+              <td class="num">{{d.laps}}</td>
+              <td class="num">{{d.position == 1 ? (isRace ? (d.raceTime | time:'m:ss.sss') : '') : d.gap}}</td>
+              <td class="num" [class.allbest]="d.stats.best && d.stats.best == sessionBest[0]">{{d.stats.best | time:'s.sss'}}</td>
+              <td class="num">{{d.stats.cleanAverage | time:'s.sss'}}</td>
+              <td class="num">{{d.stats.consistency !== undefined ? '±' + (d.stats.consistency / 1000).toFixed(3) : ''}}</td>
+              <td class="num">{{d.pitLaps.length || ''}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" translate>Average and consistency use clean laps only: no pit stop and no more than 30% slower than usual. Tap a driver for details.</p>
+    </section>
+
+    <!-- one driver in detail -->
+    <section class="card driver-detail" *ngIf="selected">
+      <div class="detail-head">
+        <span class="stripe" [style.background-color]="selected.color"></span>
+        <h2>{{selected.name}}</h2>
+        <ion-button fill="clear" color="medium" (click)="selected = null" [attr.aria-label]="'Close' | translate">
+          <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="ol-label">{{'Best lap' | translate}}</span>
+          <span class="value ol-num">{{selected.stats.best | time:'s.sss'}}</span>
+          <span class="sub" *ngIf="selected.previousBest">{{'Previous best' | translate}} {{selected.previousBest | time:'s.sss'}}</span>
+        </div>
+        <div class="stat" *ngIf="selected.stats.theoretical">
+          <span class="ol-label">{{'Ideal lap' | translate}}</span>
+          <span class="value ol-num">{{selected.stats.theoretical | time:'s.sss'}}</span>
+          <span class="sub">{{'{{time}} left on the table' | translate:{time: ((selected.stats.best - selected.stats.theoretical) / 1000).toFixed(3)} }}</span>
+        </div>
+        <div class="stat">
+          <span class="ol-label">{{'Average' | translate}}</span>
+          <span class="value ol-num">{{selected.stats.cleanAverage | time:'s.sss'}}</span>
+          <span class="sub">{{'{{count}} clean laps' | translate:{count: selected.stats.clean} }} / {{selected.stats.laps}}</span>
+        </div>
+        <div class="stat" *ngIf="selected.stats.consistency !== undefined">
+          <span class="ol-label">{{'Consistency' | translate}}</span>
+          <span class="value ol-num">&plusmn;{{(selected.stats.consistency / 1000).toFixed(3)}}</span>
+          <span class="sub" translate>Spread of clean laps</span>
+        </div>
+        <div class="stat" *ngIf="selected.fuelPerLap">
+          <span class="ol-label">{{'Fuel per lap' | translate}}</span>
+          <span class="value ol-num">{{selected.fuelPerLap.toFixed(2)}}</span>
+          <span class="sub">{{'About {{laps}} laps on a full tank' | translate:{laps: (15 / selected.fuelPerLap).toFixed(0)} }}</span>
+        </div>
+        <div class="stat" *ngIf="selected.pitLaps.length">
+          <span class="ol-label">{{'Pit stops' | translate}}</span>
+          <span class="value ol-num">{{selected.pitLaps.length}}</span>
+          <span class="sub">{{'Lap' | translate}} {{selected.pitLaps.join(', ')}}</span>
+        </div>
+      </div>
+      <div class="sectors" *ngIf="selected.stats.bestSectors.length">
+        <span class="ol-label">{{'Best sectors' | translate}}</span>
+        <span class="sector" *ngFor="let s of selected.stats.bestSectors; index as k" [ngClass]="sectorClass(selected, k)">
+          S{{k + 1}} <b class="ol-num">{{s | time:'s.sss'}}</b>
+        </span>
+      </div>
+      <div class="toplaps">
+        <span class="ol-label">{{'Fastest laps' | translate}}</span>
+        <span class="lap" *ngFor="let t of selected.stats.top; index as i">
+          <small>{{'Lap' | translate}} {{t.lap}}</small> <b class="ol-num">{{t.time | time:'s.sss'}}</b>
+        </span>
+      </div>
+    </section>
+
+    <!-- charts -->
+    <section class="card" *ngIf="lapSeries.length">
+      <ion-segment [(ngModel)]="chart" *ngIf="isRace">
+        <ion-segment-button value="laps"><ion-label>{{'Lap times' | translate}}</ion-label></ion-segment-button>
+        <ion-segment-button value="positions"><ion-label>{{'Positions' | translate}}</ion-label></ion-segment-button>
+        <ion-segment-button value="gaps"><ion-label>{{'Gaps' | translate}}</ion-label></ion-segment-button>
+      </ion-segment>
+      <h2 class="ol-label" *ngIf="!isRace">{{'Lap times' | translate}}</h2>
+
+      <ng-container [ngSwitch]="chart">
+        <ng-container *ngSwitchCase="'positions'">
+          <line-chart [series]="positionSeries" [xStart]="positionStart" [invert]="true" [integer]="true"
+                      [yMin]="1" [yMax]="drivers.length" format="position"
+                      [caption]="'Race positions lap by lap' | translate"></line-chart>
+          <p class="note">{{(positionStart == 0 ? 'Lap 0 is the starting grid. Positions are the order cars crossed the line on each lap.' : 'Positions are the order cars crossed the line on each lap.') | translate}}</p>
+        </ng-container>
+        <ng-container *ngSwitchCase="'gaps'">
+          <line-chart [series]="gapSeries" [invert]="true" [yMin]="0" [yMax]="gapMax" format="gap"
+                      [caption]="'Gap to the leader lap by lap' | translate"></line-chart>
+          <p class="note" translate>Seconds behind the leader at the line. Open markers on the bottom edge are a lap or more behind.</p>
+        </ng-container>
+        <ng-container *ngSwitchDefault>
+          <line-chart [series]="lapSeries" [yMax]="lapMax" format="time"
+                      [caption]="'Lap times lap by lap' | translate"></line-chart>
+          <p class="note" translate>Lower is faster. Open markers on the top edge are slow laps, such as pit stops or crashes.</p>
+        </ng-container>
+      </ng-container>
+    </section>
+
+    <!-- every lap, the table view of the charts -->
+    <section class="card">
+      <button type="button" class="expander" (click)="showLapTable = !showLapTable" [attr.aria-expanded]="showLapTable">
+        <span class="ol-label">{{'Lap by lap' | translate}}</span>
+        <ion-icon [name]="showLapTable ? 'chevron-up-sharp' : 'chevron-down-sharp'"></ion-icon>
+      </button>
+      <div class="table-wrap" *ngIf="showLapTable">
+        <table class="laps">
+          <thead>
+            <tr>
+              <th class="num">{{'Lap' | translate}}</th>
+              <th class="num" *ngFor="let d of drivers; trackBy: trackDriver">
+                <span class="stripe" [style.background-color]="d.color"></span>{{d.code}}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let lap of lapRows">
+              <td class="num lapno">{{lap}}</td>
+              <td class="num" *ngFor="let d of drivers; trackBy: trackDriver" [ngClass]="lapClass(d, lap)">
+                {{d.lapTimes[lap - 1] | time:'s.sss'}}<span class="pitmark" *ngIf="d.pitLaps.includes(lap)">P</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note" translate>Purple: fastest lap of the session. Green: driver's best lap. P: pit stop.</p>
+      </div>
+    </section>
+  </div>
+
+  <ng-template #missing>
+    <div class="ion-padding" *ngIf="notFound">
+      <p translate>This session is no longer saved.</p>
+      <ion-button routerLink="/results" translate>All results</ion-button>
+    </div>
+  </ng-template>
+</ion-content>

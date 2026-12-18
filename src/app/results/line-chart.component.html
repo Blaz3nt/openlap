@@ -1,0 +1,50 @@
+<div class="legend" *ngIf="series.length > 1" role="group" [attr.aria-label]="'Highlight a driver' | translate">
+  <button type="button" class="chip" *ngFor="let s of series"
+          [class.dim]="isDimmed(s.id)" [attr.aria-pressed]="focus === s.id"
+          (click)="toggleFocus(s.id)">
+    <span class="key" [style.background-color]="s.color"></span>{{s.name}}
+  </button>
+</div>
+
+<div class="plot">
+  <svg [attr.width]="width" [attr.height]="height" role="img" [attr.aria-label]="caption"
+       (pointermove)="onPointer($event)" (pointerdown)="onPointer($event)" (pointerleave)="onLeave()">
+    <!-- recessive grid: solid hairlines -->
+    <g class="grid">
+      <line *ngFor="let t of yTicks" [attr.x1]="margin.left" [attr.x2]="width - margin.right" [attr.y1]="t.y" [attr.y2]="t.y"></line>
+    </g>
+    <g class="axis">
+      <text *ngFor="let t of yTicks" class="ytick" [attr.x]="margin.left - 8" [attr.y]="t.y" dy="0.32em">{{t.label}}</text>
+      <text *ngFor="let t of xTicks" class="xtick" [attr.x]="t.x" [attr.y]="height - 8">{{t.label}}</text>
+      <text class="xlabel" [attr.x]="margin.left" [attr.y]="height - 8" text-anchor="end" dx="-8">{{xLabel | translate}}</text>
+    </g>
+
+    <line *ngIf="hover" class="crosshair" [attr.x1]="hover.x" [attr.x2]="hover.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom"></line>
+
+    <g *ngFor="let line of lines; trackBy: trackLine" class="series" [class.dim]="isDimmed(line.series.id)"
+       [class.focus]="focus === line.series.id">
+      <path [attr.d]="line.path" [attr.stroke]="line.series.color" class="line"></path>
+      <!-- clipped values (a slow lap, a pit stop) sit on the top edge as open markers -->
+      <ng-container *ngFor="let p of line.points">
+        <circle *ngIf="p.clipped" [attr.cx]="p.x" [attr.cy]="p.y" r="4" class="clipped" [attr.stroke]="line.series.color"></circle>
+        <circle *ngIf="p.lone" [attr.cx]="p.x" [attr.cy]="p.y" r="2.5" [attr.fill]="line.series.color"></circle>
+      </ng-container>
+      <circle *ngIf="hover && line.series.values[hover.index] != null"
+              [attr.cx]="hover.x" [attr.cy]="pointY(line, hover.index)" r="4.5"
+              class="marker" [attr.fill]="line.series.color"></circle>
+      <line *ngIf="line.labelY != line.end.y" class="leader"
+            [attr.x1]="line.end.x + 3" [attr.y1]="line.end.y" [attr.x2]="line.end.x + 9" [attr.y2]="line.labelY"></line>
+      <text class="endlabel" [attr.x]="line.end.x + 11" [attr.y]="line.labelY" dy="0.32em">{{line.series.label}}</text>
+    </g>
+  </svg>
+
+  <div class="tooltip" *ngIf="hover && hover.rows.length" [class.left]="hover.left"
+       [style.left.px]="hover.left ? null : hover.x + 12" [style.right.px]="hover.left ? width - hover.x + 12 : null">
+    <div class="head">{{xLabel | translate}} {{hoverLabel}}</div>
+    <div class="row" *ngFor="let r of hover.rows">
+      <span class="key" [style.background-color]="r.series.color"></span>
+      <span class="name">{{r.series.name}}</span>
+      <span class="value">{{r.value}}</span>
+    </div>
+  </div>
+</div>

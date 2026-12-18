@@ -1,0 +1,136 @@
+:host {
+  .setup {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--ol-text-2);
+    font-size: 16px;
+  }
+
+  .warn {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--ol-amber);
+    color: var(--ol-amber);
+    font-weight: 600;
+  }
+
+  .card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--ol-line);
+    background: var(--ol-panel);
+    h2 {
+      margin: 0 0 10px;
+    }
+    ion-list {
+      background: transparent;
+    }
+    ion-item {
+      --background: transparent;
+    }
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    color: var(--ol-muted);
+    font-size: 16px;
+    line-height: 1.4;
+    &.current {
+      border-color: var(--ol-accent);
+      background: var(--ol-panel-alt);
+      color: var(--ol-text);
+      font-weight: 600;
+    }
+    &.complete {
+      color: var(--ol-text-2);
+    }
+  }
+
+  .badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ol-control);
+    font-family: var(--ol-font-display);
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .step.current .badge {
+    background: var(--ol-accent);
+    color: #fff;
+  }
+
+  .step.complete .badge {
+    background: var(--ol-green);
+    color: #0b1a10;
+  }
+
+  .byapp {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ol-line-strong);
+    color: var(--ol-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    color: var(--ol-muted);
+    font-size: 13px;
+  }
+
+  .finished {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-weight: 700;
+    font-size: 17px;
+    ion-icon {
+      color: var(--ol-green);
+      font-size: 28px;
+    }
+  }
+
+  .pace {
+    margin-top: 12px;
+  }
+}

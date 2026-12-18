@@ -1,0 +1,95 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span>{{'Ghost & pace car' | translate}}</span>
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="type" (ionChange)="onType()">
+      <ion-segment-button value="ghost"><ion-label>{{'Ghost car' | translate}}</ion-label></ion-segment-button>
+      <ion-segment-button value="pace"><ion-label>{{'Pace car' | translate}}</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="setup">
+    <p class="intro" *ngIf="type == 'ghost'" translate>
+      The ghost car (car 7) drives laps on its own at a fixed speed: a target to chase in practice, or traffic in a race.
+    </p>
+    <p class="intro" *ngIf="type == 'pace'" translate>
+      The pace car (car 8) waits in the pit lane and comes out when you send it, e.g. after a crash. It needs the Carrera pit lane add-on.
+    </p>
+
+    <p class="warn" *ngIf="!(cu | async)" translate>Connect to the Control Unit first: the app needs it to press CODE for you.</p>
+
+    <section class="card">
+      <h2 class="ol-label">{{'Program the car' | translate}}</h2>
+      <ol class="steps">
+        <li *ngFor="let s of steps; index as i" class="step"
+            [class.current]="i == step" [class.complete]="i < step" [attr.aria-current]="i == step ? 'step' : null">
+          <span class="badge">
+            <ion-icon *ngIf="i < step" name="checkmark-sharp"></ion-icon>
+            <span *ngIf="i >= step">{{i + 1}}</span>
+          </span>
+          <span class="text">
+            {{s.text | translate}}
+            <span class="byapp" *ngIf="s.action == 'code'">{{'Done by the app' | translate}}</span>
+          </span>
+        </li>
+      </ol>
+
+      <div class="actions" *ngIf="!done">
+        <ion-button fill="outline" [disabled]="step == 0" (click)="back()">{{'Back' | translate}}</ion-button>
+        <ion-button *ngIf="steps[step].action == 'code'" [disabled]="!(cu | async) || pressing" (click)="pressCode()">
+          <ion-icon name="radio-button-on-sharp" slot="start"></ion-icon>
+          {{'Press CODE' | translate}} &times;{{presses}}
+        </ion-button>
+        <ion-button *ngIf="steps[step].action != 'code'" (click)="next()">
+          {{(step == steps.length - 1 ? 'Done' : 'Next') | translate}}
+        </ion-button>
+      </div>
+      <p class="hint" *ngIf="!done && steps[step].action == 'code'" translate>
+        If the LEDs don't light up as described, press CODE on the Control Unit yourself the same number of times, then tap Next.
+      </p>
+      <ion-button *ngIf="!done && steps[step].action == 'code'" fill="clear" size="small" (click)="next()">{{'Next' | translate}}</ion-button>
+
+      <div class="finished" *ngIf="done">
+        <ion-icon name="checkmark-circle-sharp"></ion-icon>
+        <span>{{(type == 'ghost' ? 'Ghost car programmed.' : 'Pace car programmed.') | translate}}</span>
+        <ion-button fill="clear" (click)="restart()">{{'Program again' | translate}}</ion-button>
+      </div>
+      <p class="hint" translate>Only the car being programmed may be on the track. To change its speed, program it again.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="ol-label">{{'Use it' | translate}}</h2>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-label>{{'Free Practice' | translate}}</ion-label>
+          <ion-note slot="end" translate>Always on</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-toggle [checked]="isUsed('qualifying')" (ionChange)="setUsed('qualifying', $event.detail.checked)">
+            {{'Qualifying' | translate}}
+          </ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-toggle [checked]="isUsed('race')" (ionChange)="setUsed('race', $event.detail.checked)">
+            {{'Race' | translate}}
+          </ion-toggle>
+        </ion-item>
+      </ion-list>
+      <div class="pace" *ngIf="type == 'pace'">
+        <ion-button expand="block" fill="outline" [disabled]="!(cu | async)" (click)="togglePaceCar()">
+          <ion-icon name="car-sport-sharp" slot="start"></ion-icon>
+          {{'Send out or call in the pace car' | translate}}
+        </ion-button>
+        <p class="hint" translate>Same as the Pace Car button on the Control Unit and in race control. A called-in pace car returns to the pit lane within the lap.</p>
+      </div>
+    </section>
+  </div>
+</ion-content>

@@ -81,6 +81,7 @@ export class Options {
   language = '';
   speech = true;
   sectors = false;
+  pitwall = false;  // pit wall columns: live delta and fuel strategy
   voice = '';
   rate = 1000;
   pitch = 1000;
@@ -125,6 +126,8 @@ export class RaceOptions {
   auto = false;
   pace = false;
   minLapTime = 500;  // FIXME: Configurable?
+  // race only: starting grid from the most recent qualifying ('' for none)
+  grid: '' | 'qualifying' | 'reverse' = '';
 }
 
 export interface ChampionshipResult {
@@ -141,6 +144,8 @@ export interface ChampionshipRound {
   date: number;  // epoch milliseconds
   laps: number;  // race setting, 0 for time races
   time: number;  // race setting, 0 for lap races
+  track?: string;  // track ID, if a track was selected
+  trackName?: string;  // track name at the time of the round
   results: ChampionshipResult[];
 }
 
@@ -151,6 +156,7 @@ export class Championship {
   points = [25, 18, 15, 12, 10, 8, 6, 4];
   fastestLap = 0;  // bonus points for fastest lap
   rounds: ChampionshipRound[] = [];
+  ended?: number;  // epoch milliseconds; an ended championship takes no more rounds
 }
 
 export class Championships {
@@ -182,12 +188,48 @@ export interface TrackRecord {
 export interface Track {
   id: string;
   name: string;
-  record?: TrackRecord;
+  record?: TrackRecord;  // fastest lap in any session
+  records?: {[mode: string]: TrackRecord};  // fastest lap per session type
 }
 
 export class Tracks {
   current?: string;  // ID of the track currently set up
   tracks: Track[] = [];
+}
+
+export type SessionMode = 'practice' | 'qualifying' | 'race';
+
+// One car's result in a saved session. Times are Control Unit timestamps in
+// milliseconds, so they can be compared between cars of the same session.
+export interface SessionResult {
+  id: number;  // car/controller ID (0-7)
+  name?: string;  // driver name at the time of the session
+  code?: string;
+  color?: string;
+  position: number;  // 0-based classification
+  grid?: number;  // 0-based starting position, races only
+  laps: number;
+  times: number[][];  // per lap: finish line time, then sector times
+  best: number[];  // best lap, then best sectors
+  pits: number[];  // laps on which the car entered the pit lane
+  fuel: number[];  // fuel level (0-15) at the end of each lap, if known
+  finished?: boolean;
+}
+
+export interface SessionRecord {
+  id: string;
+  date: number;  // epoch milliseconds
+  mode: SessionMode;
+  complete: boolean;  // false if saved before the session finished
+  laps: number;  // session setting, 0 for none
+  time: number;  // session setting, 0 for none
+  track?: string;
+  trackName?: string;
+  results: SessionResult[];
+}
+
+export class History {
+  sessions: SessionRecord[] = [];  // oldest first
 }
 
 @Injectable({
@@ -213,6 +255,16 @@ export class AppSettings {
 
   setChampionships(value: Championships) {
     return this.settings.set('championships', value);
+  }
+
+  getHistory(): Observable<History> {
+    return this.settings.observe('history').pipe(
+      map(value => Object.assign(new History(), value))
+    );
+  }
+
+  setHistory(value: History) {
+    return this.settings.set('history', value);
   }
 
   getTuning(): Observable<Tuning> {

@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span translate>Results</span>
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="filter">
+      <ion-segment-button value="all"><ion-label>{{'All' | translate}}</ion-label></ion-segment-button>
+      <ion-segment-button value="race"><ion-label>{{'Races' | translate}}</ion-label></ion-segment-button>
+      <ion-segment-button value="qualifying"><ion-label>{{'Qualifying' | translate}}</ion-label></ion-segment-button>
+      <ion-segment-button value="practice"><ion-label>{{'Practice' | translate}}</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="list">
+    <p class="empty" *ngIf="!items.length" translate>No sessions yet. Every session with at least one lap is saved here automatically, lap by lap.</p>
+
+    <a class="session" *ngFor="let item of items; trackBy: trackItem" [routerLink]="['/results', item.record.id]">
+      <ion-icon class="mode" [name]="item.icon" aria-hidden="true"></ion-icon>
+      <span class="main">
+        <span class="title">
+          {{item.title | translate}}
+          <span class="badge" *ngIf="!item.record.complete" translate>Not finished</span>
+        </span>
+        <span class="sub">
+          {{item.record.trackName || ('No track selected' | translate)}} &middot; {{item.record.date | date:'short'}}
+          &middot; {{'{{total}} Laps' | translate:{total: item.laps} }}
+        </span>
+      </span>
+      <span class="winner" *ngIf="item.winner">
+        <span class="name"><span class="key" [style.background-color]="item.winnerColor"></span>{{item.winner}}</span>
+        <span class="best ol-num" *ngIf="item.best">{{item.best | time:'s.sss'}}</span>
+      </span>
+      <ion-button fill="clear" color="medium" (click)="confirmDelete(item, $event)" [attr.aria-label]="'Delete' | translate">
+        <ion-icon slot="icon-only" name="trash-sharp"></ion-icon>
+      </ion-button>
+    </a>
+  </div>
+</ion-content>

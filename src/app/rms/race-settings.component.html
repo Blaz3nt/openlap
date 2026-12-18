@@ -59,6 +59,14 @@
           <ion-select-option *ngFor="let i of [1, 2, 3, 4, 5, 6]" [value]="i">{{i}}</ion-select-option>
         </ion-select>
       </ion-item>
+      <ion-item *ngIf="mode == 'race'">
+        <ion-select formControlName="grid" interface="popover"
+                    label="{{'Starting grid' | translate}}">
+          <ion-select-option value="">{{'Any order' | translate}}</ion-select-option>
+          <ion-select-option value="qualifying">{{'From qualifying' | translate}}</ion-select-option>
+          <ion-select-option value="reverse">{{'Reversed qualifying' | translate}}</ion-select-option>
+        </ion-select>
+      </ion-item>
       <ion-item>
         <ion-toggle formControlName="auto" translate>Autonomous Car</ion-toggle>
       </ion-item>

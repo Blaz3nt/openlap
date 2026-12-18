@@ -17,7 +17,28 @@
 
 <ion-content>
   <div *ngIf="cu | async; else nocu">
-    <leaderboard [mode]="mode" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async">
+    <section class="starting-grid" *ngIf="grid.length && (showGrid | async)" [attr.aria-label]="'Starting grid' | translate">
+      <div class="grid-head">
+        <span class="ol-label">{{'Starting grid' | translate}}</span>
+        <span class="source" *ngIf="gridSource">
+          {{(session?.options.grid == 'reverse' ? 'Reversed qualifying' : 'Qualifying') | translate}}
+          <ng-container *ngIf="gridSource.trackName">&middot; {{gridSource.trackName}}</ng-container>
+          &middot; {{gridSource.date | date:'short'}}
+        </span>
+      </div>
+      <ol class="slots">
+        <li *ngFor="let slot of grid" class="slot" [class.right]="slot.position % 2 == 0">
+          <span class="pos">P{{slot.position}}</span>
+          <span class="stripe" [style.background-color]="slot.color"></span>
+          <span class="who">
+            <span class="name">{{slot.name}}</span>
+            <span class="car">{{'Car {{number}}' | translate:{number: slot.id + 1} }}</span>
+          </span>
+        </li>
+      </ol>
+    </section>
+    <leaderboard [mode]="mode" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
+                 [pitwall]="pitwall | async">
     </leaderboard>
   </div>
   <ng-template #nocu>

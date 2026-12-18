@@ -7,7 +7,7 @@ import { Subscription, firstValueFrom } from 'rxjs';
 import { AppSettings, Track, Tracks } from '../app-settings';
 import { I18nAlertService, LoggingService } from '../services';
 
-import { addTrack, removeTrack, updateTrack } from './tracks';
+import { addTrack, getModeRecord, removeTrack, updateTrack } from './tracks';
 
 @Component({
     templateUrl: 'tracks.page.html',
@@ -17,6 +17,16 @@ import { addTrack, removeTrack, updateTrack } from './tracks';
 export class TracksPage implements OnDestroy, OnInit {
 
   tracks = new Tracks();
+
+  readonly modes = [
+    {mode: 'race', name: 'Race'},
+    {mode: 'qualifying', name: 'Qualifying'},
+    {mode: 'practice', name: 'Free Practice'}
+  ];
+
+  modeRecord(track: Track, mode: string) {
+    return getModeRecord(track, mode);
+  }
 
   private subscription: Subscription;
 
@@ -64,7 +74,7 @@ export class TracksPage implements OnDestroy, OnInit {
       }, {
         text: 'Clear record',
         handler: () => {
-          this.save(updateTrack(this.tracks, track.id, {record: undefined}));
+          this.save(updateTrack(this.tracks, track.id, {record: undefined, records: undefined}));
         }
       }, {
         text: 'Delete',

@@ -28,7 +28,10 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { BackendModule } from './backend';
 import { ChampionshipModule } from './championship';
 import { DriversModule } from './drivers';
+import { GhostModule } from './ghost';
 import { MenuModule } from './menu';
+import { ProfilesModule } from './profiles';
+import { ResultsModule } from './results';
 import { RmsModule } from './rms';
 import { SharedModule } from './shared';
 import { TracksModule } from './tracks';
@@ -68,7 +71,10 @@ export function swRegistrationOptions(platform: Platform) {
     BackendModule,
     ChampionshipModule,
     DriversModule,
+    GhostModule,
     MenuModule,
+    ProfilesModule,
+    ResultsModule,
     RmsModule,
     SharedModule,
     TracksModule,

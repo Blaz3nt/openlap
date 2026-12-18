@@ -37,6 +37,12 @@ const TIME_FORMATS = {
 
 };
 
+// signed formats keep negative values, e.g. a delta of -0.250 seconds
+const SIGNED_FORMATS = {
+  '±s.sss': t => (t < 0 ? '\u2212' : '+') + (Math.abs(t) / 1000).toFixed(3),
+  '±s.ss': t => (t < 0 ? '\u2212' : '+') + (Math.abs(t) / 1000).toFixed(2)
+};
+
 @Pipe({
     name: 'time', pure: true,
     standalone: false
@@ -46,6 +52,8 @@ export class TimePipe implements PipeTransform {
   transform(value: number, pattern: string = 'h:mm:ss'): string {
     if (value === null || value === undefined || Number.isNaN(value)) {
       return null;
+    } else if (pattern in SIGNED_FORMATS) {
+      return SIGNED_FORMATS[pattern](value);
     } else if (pattern in TIME_FORMATS) {
       return TIME_FORMATS[pattern](value >= 0 ? value : 0);
     } else {

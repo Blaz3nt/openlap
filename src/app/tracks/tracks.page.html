@@ -47,6 +47,16 @@
       <ng-template #norecord>
         <p class="norecord" translate>No record yet</p>
       </ng-template>
+      <div class="modes" *ngIf="track.record">
+        <span class="mode" *ngFor="let m of modes">
+          <span class="ol-label">{{m.name | translate}}</span>
+          <ng-container *ngIf="modeRecord(track, m.mode) as r; else none">
+            <b class="ol-num">{{r.time | time:'s.sss'}}</b>
+            <small>{{r.name}}</small>
+          </ng-container>
+          <ng-template #none><small>&ndash;</small></ng-template>
+        </span>
+      </div>
     </div>
 
     <p *ngIf="tracks.tracks.length && !tracks.current" class="hint" translate>

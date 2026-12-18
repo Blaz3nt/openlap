@@ -309,3 +309,77 @@ span.notime {
 span.sector {
     color: var(--ol-amber) !important;
 }
+
+/* pit wall: live delta and fuel strategy */
+.pitwall-key {
+    padding: 0.6em 1em;
+    font-size: 0.5em;
+    color: var(--ol-muted);
+}
+.delta {
+    text-align: right;
+    width: 5em;
+}
+span.delta {
+    color: var(--ol-text-2);
+    &.faster {
+        color: var(--ol-green);
+    }
+    &.slower {
+        color: var(--ol-accent-text);
+    }
+    /* mid-lap deltas from sector splits are provisional */
+    &.live {
+        font-style: italic;
+    }
+}
+.interval {
+    text-align: right;
+    width: 4.5em;
+}
+/* within a second of the car ahead: close enough to attack */
+span.interval.close {
+    color: var(--ol-amber);
+}
+.fuellaps {
+    text-align: right;
+    width: 3.5em;
+}
+span.fuellaps.low {
+    color: var(--ol-amber);
+}
+.strategy {
+    text-align: left;
+    width: 7em;
+    padding-left: 0.6em !important;
+}
+span.plan {
+    display: inline-block;
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 0.7em;
+    /* portrait boards are narrow: keep the badge clear of the status column */
+    @media (orientation: portrait) {
+        font-size: 0.6em;
+    }
+    letter-spacing: 0.06em;
+    line-height: 1;
+    padding: 0.3em 0.4em;
+    border-radius: 0.25em;
+    white-space: nowrap;
+    &.nostop {
+        color: var(--ol-green);
+        box-shadow: inset 0 0 0 0.12em var(--ol-green);
+    }
+    &.box {
+        color: var(--ol-amber);
+        box-shadow: inset 0 0 0 0.12em var(--ol-amber);
+    }
+    &.box.now {
+        background: var(--ol-amber);
+        color: #14110a;
+    }
+    small {
+        font-size: 0.85em;
+    }
+}

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { PopoverController, MenuController, AlertController, ModalController } from '@ionic/angular';
 
@@ -8,15 +8,25 @@ import { TranslateService } from '@ngx-translate/core';
 import { Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, share, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
-import { AppSettings, Options, RaceOptions, Track, TrackRecord } from '../app-settings';
+import { AppSettings, Driver, Options, RaceOptions, SessionRecord, Track, TrackRecord } from '../app-settings';
 import { ControlUnit } from '../carrera';
 import { addChampionship, addRound, createRound, getCurrentChampionship } from '../championship/championship';
-import { getCurrentTrack, setTrackRecord } from '../tracks/tracks';
+import { createSessionId, findQualifying, saveSession } from '../history/history';
+import { getCurrentTrack, getModeRecord, setTrackRecord } from '../tracks/tracks';
 import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
+import { FuelState, getDelta, getRemainingLaps, updateFuel } from './pitwall';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
+
+export interface GridSlot {
+  position: number;  // 1-based
+  id: number;
+  name?: string;
+  code: string;
+  color: string;
+}
 
 const compare = {
   'position': (lhs: LeaderboardItem, rhs: LeaderboardItem) => {
@@ -29,6 +39,7 @@ const compare = {
 
 @Component({
     templateUrl: 'rms.page.html',
+    styleUrls: ['rms.page.scss'],
     standalone: false
 })
 export class RmsPage implements OnDestroy, OnInit {
@@ -41,6 +52,13 @@ export class RmsPage implements OnDestroy, OnInit {
   
   pitlane: Observable<boolean>;
   sectors: Observable<boolean>;
+  pitwall: Observable<boolean>;
+
+  // starting grid from qualifying, shown until the race gets going
+  grid: GridSlot[] = [];
+  gridSource: SessionRecord = null;
+  preStart = true;
+  showGrid: Observable<boolean>;  // until the first car crosses the line
   items: Observable<LeaderboardItem[]>;
 
   lapcount: Observable<{count: number, total: number}>;
@@ -59,7 +77,18 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private track: Track = null;  // current track, if any
   private trackBest = Infinity;  // current track's record lap time
+  private modeBest = Infinity;  // current track's record for this session type
   private trackSave = Promise.resolve();
+
+  // session history: every session is saved lap by lap for reports and profiles
+  private sessionId: string;
+  private sessionDate: number;
+  private historySave = Promise.resolve();
+  private driverSettings: Driver[] = [];
+  private gridOrder: number[] = null;  // car IDs in starting order
+  private pitLaps: number[][] = [];  // per car: laps on which it entered the pit lane
+  private fuelAtLine: number[][] = [];  // per car: fuel level when crossing the line
+  private timeLeft: number = undefined;  // timed sessions: milliseconds left
 
   private sessionSubscription: Subscription;
   private backButtonSubscription: Subscription;
@@ -70,7 +99,7 @@ export class RmsPage implements OnDestroy, OnInit {
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
-    private toast: I18nToastService)
+    private toast: I18nToastService, private router: Router)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -96,6 +125,10 @@ export class RmsPage implements OnDestroy, OnInit {
 
     this.sectors = settings.getOptions().pipe(
       map(options => options.sectors)
+    );
+
+    this.pitwall = settings.getOptions().pipe(
+      map(options => options.pitwall)
     );
 
     this.isBluetoothConnection = settings.getConnection().pipe(
@@ -125,8 +158,12 @@ export class RmsPage implements OnDestroy, OnInit {
       if (cu && options) {
         this.session = this.startSession(cu, options);
       } else {
+        this.saveSession();
         this.session = null;
       }
+    }));
+    this.subscription.add(this.settings.getDrivers().subscribe(drivers => {
+      this.driverSettings = drivers;
     }));
     this.subscription.add(this.settings.getOptions().subscribe(options => {
       this.options = options;
@@ -134,11 +171,14 @@ export class RmsPage implements OnDestroy, OnInit {
     this.subscription.add(this.settings.getTracks().subscribe(tracks => {
       const track = getCurrentTrack(tracks) || null;
       const saved = track?.record?.time ?? Infinity;
+      const savedMode = getModeRecord(track, this.mode)?.time ?? Infinity;
       if (track && this.track && track.id == this.track.id && saved != Infinity) {
         // keep a faster lap from this session that may not have been saved yet
         this.trackBest = Math.min(this.trackBest, saved);
+        this.modeBest = Math.min(this.modeBest, savedMode);
       } else {
         this.trackBest = saved;
+        this.modeBest = savedMode;
       }
       this.track = track;
     }));
@@ -158,8 +198,28 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   startSession(cu: ControlUnit, options: RaceOptions) {
+    this.saveSession();  // the session being replaced, if any laps were driven
     const session = new Session(cu, options);
     this.results = [];
+    this.sessionId = createSessionId();
+    this.sessionDate = Date.now();
+    this.pitLaps = [];
+    this.fuelAtLine = [];
+    this.timeLeft = options.time || undefined;
+    this.preStart = true;
+    this.grid = [];
+    this.gridSource = null;
+    this.gridOrder = null;
+    if (options.mode == 'race' && options.grid) {
+      this.loadGrid(options).catch(error => {
+        this.logger.error('Error loading starting grid', error);
+      });
+    }
+    this.showGrid = session.ranking.pipe(
+      map(ranks => !ranks.some(item => item.laps > 0 || (item.time !== undefined && !isNaN(item.time)))),
+      startWith(true),
+      distinctUntilChanged()
+    );
 
     this.lapcount = session.currentLap.pipe(
       map(lap => {
@@ -201,8 +261,13 @@ export class RmsPage implements OnDestroy, OnInit {
           const lap = curr.laps > prev.laps ? curr.last[0] : undefined;
           if (this.track && curr.id < 6 && lap > 0 && lap < this.trackBest) {
             this.trackBest = lap;
+            this.modeBest = Math.min(this.modeBest, lap);
             trackRecord = true;
             events.push(['trackrecord', curr.id, {track: this.track.id, time: lap, car: curr.id}]);
+          } else if (this.track && curr.id < 6 && lap > 0 && lap < this.modeBest) {
+            // record for this session type only; saved, but not announced
+            this.modeBest = lap;
+            events.push(['moderecord', curr.id, {track: this.track.id, time: lap, car: curr.id}]);
           }
           curr.best.forEach((time, index) => {
             if ((time || Infinity) < best[index]) {
@@ -317,20 +382,63 @@ export class RmsPage implements OnDestroy, OnInit {
     );
     const gridpos = [];
     const pitfuel = [];
+    const inpit: boolean[] = [];
+    const fuelState: FuelState[] = [];
+    const bestLap: number[] = [];  // each car's best lap, to find the previous best
+    const previousBest: number[] = [];
     this.items = combineLatest([session.ranking, drivers, order]).pipe(
       map(([ranks, drivers, order]) => {
+        const started = (item) => item.laps > 0 || (item.time !== undefined && !isNaN(item.time));
+        this.preStart = !ranks.some(started);
+        if (this.preStart && this.gridOrder) {
+          // nobody has crossed the line yet: show the cars in grid order
+          const slot = (id: number) => {
+            const i = this.gridOrder.indexOf(id);
+            return i >= 0 ? i : this.gridOrder.length + id;
+          };
+          ranks = [...ranks].sort((a, b) => slot(a.id) - slot(b.id));
+        }
         const items = ranks.map((item, index) => {
-          if (options.mode == 'race' && gridpos[item.id] === undefined && item.time !== undefined) {
-            gridpos[item.id] = index;
+          if (options.mode == 'race' && gridpos[item.id] === undefined) {
+            const slot = this.gridOrder ? this.gridOrder.indexOf(item.id) : -1;
+            if (slot >= 0) {
+              gridpos[item.id] = slot;
+            } else if (item.time !== undefined) {
+              gridpos[item.id] = index;
+            }
           }
           if (!item.pit || item.fuel < pitfuel[item.id]) {
             pitfuel[item.id] = item.fuel;
           }
+          // pit stops and fuel at the line, for strategy and the session report
+          if (item.pit && !inpit[item.id] && item.time !== undefined && !isNaN(item.time)) {
+            (this.pitLaps[item.id] = this.pitLaps[item.id] || []).push(item.laps);
+          }
+          inpit[item.id] = !!item.pit;
+          const atLine = this.fuelAtLine[item.id] = this.fuelAtLine[item.id] || [];
+          if (item.fuel !== undefined && atLine[item.laps] === undefined) {
+            atLine[item.laps] = item.fuel;
+          }
+          if (item.best[0] !== bestLap[item.id]) {
+            previousBest[item.id] = bestLap[item.id];
+            bestLap[item.id] = item.best[0];
+          }
+          const delta = getDelta(item.times, item.last, item.best, previousBest[item.id]);
+          const remaining = options.mode == 'race' ? getRemainingLaps(item.laps, options.laps, this.timeLeft, item.times) : undefined;
+          const fuel = updateFuel(fuelState[item.id] = fuelState[item.id] || {stintLap: 0, stintFuel: undefined},
+            item.laps, item.fuel, atLine, item.finished ? undefined : remaining);
           return Object.assign({}, item, {
             position: index,
             driver: drivers[item.id],
             gridpos: gridpos[item.id],
-            refuel: item.pit && item.fuel > pitfuel[item.id]
+            refuel: item.pit && item.fuel > pitfuel[item.id],
+            delta: delta?.value,
+            deltaLive: delta?.live,
+            fuelLaps: fuel.laps,
+            remainingLaps: remaining,
+            boxIn: fuel.boxIn,
+            stops: fuel.stops,
+            plan: fuel.plan
           });
         });
         items.sort(compare[order || 'position']);
@@ -349,7 +457,7 @@ export class RmsPage implements OnDestroy, OnInit {
       this.getTranslations('notifications')
     )).subscribe(([[event, driver, data], options, notifications, translations]) => {
       this.logger.debug('Race event: ' + event, driver);
-      if (event == 'trackrecord') {
+      if (event == 'trackrecord' || event == 'moderecord') {
         this.saveTrackRecord(data.track, {
           time: data.time,
           name: driver?.name,
@@ -393,6 +501,20 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
+    // everyone has taken the flag: save the finished session
+    this.sessionSubscription.add(
+      session.allFinished.pipe(filter(done => done), take(1)).subscribe(() => {
+        // let the final leaderboard update come through first
+        setTimeout(() => this.saveSession(), 0);
+      })
+    );
+
+    this.sessionSubscription.add(
+      session.timer.subscribe(time => {
+        this.timeLeft = time;
+      })
+    );
+
     if (options.mode != 'practice') {
       const start = cu.getStart();
       firstValueFrom(start).then(value => {
@@ -414,10 +536,118 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   ngOnDestroy() {
+    this.saveSession();
     if (this.sessionSubscription) {
       this.sessionSubscription.unsubscribe();
     }
     this.subscription.unsubscribe();
+  }
+
+  // Builds the record of the current session; null if no laps were driven.
+  private createRecord(): SessionRecord {
+    const session = this.session;
+    const items = this.results;
+    if (!session || !this.sessionId || !items.some(item => item.laps > 0)) {
+      return null;
+    }
+    const ranked = [...items].sort((a, b) => a.position - b.position);
+    return {
+      id: this.sessionId,
+      date: this.sessionDate,
+      mode: this.mode,
+      complete: this.mode == 'practice' || session.finished.value,
+      laps: session.options.laps || 0,
+      time: session.options.time || 0,
+      track: this.track?.id,
+      trackName: this.track?.name,
+      results: ranked.map((item, index) => ({
+        id: item.id,
+        // only real names: unnamed cars show as "Driver N", which isn't a person
+        name: this.driverSettings[item.id]?.name?.trim() || undefined,
+        code: item.driver?.code,
+        color: item.driver?.color,
+        position: index,
+        grid: this.mode == 'race' ? item.gridpos : undefined,
+        laps: item.laps,
+        times: item.times.map(row => [...row]),
+        best: item.best.map(t => isFinite(t) ? t : undefined),
+        pits: [...(this.pitLaps[item.id] || [])],
+        fuel: [...(this.fuelAtLine[item.id] || [])],
+        finished: !!item.finished
+      }))
+    };
+  }
+
+  // Saves (or updates) the current session in the history; safe to call often.
+  saveSession(): Promise<SessionRecord> {
+    const record = this.createRecord();
+    if (!record) {
+      return Promise.resolve(null);
+    }
+    this.historySave = this.historySave.then(async () => {
+      const history = await firstValueFrom(this.settings.getHistory());
+      await this.settings.setHistory(saveSession(history, record));
+    }).catch(error => {
+      this.logger.error('Error saving session', error);
+    });
+    return this.historySave.then(() => record);
+  }
+
+  async showReport() {
+    const record = await this.saveSession();
+    if (record) {
+      this.router.navigate(['/results', record.id]);
+    } else {
+      this.toast.showShortCenter('No laps recorded yet');
+    }
+  }
+
+  // The starting grid: the latest qualifying (on this track, if there was one),
+  // matched to cars by driver name, so a driver who changed cars keeps their slot.
+  private async loadGrid(options: RaceOptions) {
+    const [history, drivers] = await Promise.all([
+      firstValueFrom(this.settings.getHistory()),
+      firstValueFrom(this.settings.getDrivers())
+    ]);
+    const tracks = await firstValueFrom(this.settings.getTracks());
+    const track = getCurrentTrack(tracks);
+    const qualifying = findQualifying(history, track?.id);
+    if (!qualifying) {
+      return;
+    }
+    const n = options.drivers || 6;
+    const order: number[] = [];
+    const classified = qualifying.results.filter(r => r.id < 6 && r.laps > 0);
+    for (const result of classified) {
+      const key = (result.name || '').trim().toLowerCase();
+      let id = key ? drivers.findIndex((d, i) => i < n && (d.name || '').trim().toLowerCase() == key) : -1;
+      if (id < 0 && !key && result.id < n) {
+        id = result.id;  // unnamed driver: same car
+      }
+      if (id >= 0 && !order.includes(id)) {
+        order.push(id);
+      }
+    }
+    if (options.grid == 'reverse') {
+      order.reverse();
+    }
+    // anyone who didn't set a time in qualifying starts from the back
+    for (let id = 0; id < n; ++id) {
+      if (!order.includes(id) && (drivers[id]?.name || options.drivers)) {
+        order.push(id);
+      }
+    }
+    const placeholder = await firstValueFrom(this.translate.get('Driver {{number}}', {number: ''}));
+    this.gridOrder = order;
+    this.gridSource = qualifying;
+    this.grid = order.map((id, index) => ({
+      position: index + 1,
+      id: id,
+      name: drivers[id]?.name || placeholder.trim() + ' ' + (id + 1),
+      code: drivers[id]?.code || '#' + (id + 1),
+      color: drivers[id]?.color
+    }));
+    this.logger.info('Starting grid from qualifying', order);
   }
 
   ionViewDidEnter() {
@@ -500,11 +730,16 @@ export class RmsPage implements OnDestroy, OnInit {
     if (!round.results.length) {
       return;
     }
+    if (this.track) {
+      round.track = this.track.id;
+      round.trackName = this.track.name;
+    }
     try {
       let championships = await firstValueFrom(this.settings.getChampionships());
-      if (!getCurrentChampionship(championships)) {
-        // no championship yet: create one on the spot
-        const name = await this.promptChampionshipName();
+      const current = getCurrentChampionship(championships);
+      if (!current || current.ended) {
+        // no open championship: create one on the spot
+        const name = await this.promptChampionshipName(current?.ended ? current.name : undefined);
         if (!name) {
           return;
         }
@@ -521,11 +756,13 @@ export class RmsPage implements OnDestroy, OnInit {
     }
   }
 
-  private async promptChampionshipName(): Promise<string> {
+  private async promptChampionshipName(ended?: string): Promise<string> {
     const placeholder = await firstValueFrom(this.translate.get('Championship name'));
     return new Promise(resolve => {
       this.alert.show({
         header: 'New championship',
+        message: ended ? '{{name}} has ended. Start a new championship for this race?' : undefined,
+        messageParams: ended ? {name: ended} : undefined,
         inputs: [{name: 'name', type: 'text', placeholder: placeholder}],
         buttons: [{
           text: 'Cancel',
@@ -548,7 +785,9 @@ export class RmsPage implements OnDestroy, OnInit {
         restart: () => this.restartSession(),
         cancel:  () => this.cancelSession(),
         canAddToChampionship: this.canAddToChampionship(),
-        addToChampionship: () => this.addToChampionship()
+        addToChampionship: () => this.addToChampionship(),
+        canReport: this.results.some(item => item.laps > 0),
+        report: () => this.showReport()
       }, 
       event: event
     }).then(menu => {

@@ -29,11 +29,31 @@ export function removeTrack(tracks: Tracks, id: string): Tracks {
   });
 }
 
-// Returns the updated tracks, or null if the lap does not beat the track's record.
+// The fastest lap on a track for a session type: practice, qualifying or race.
+// Records from before per-type records were kept count for their own type.
+export function getModeRecord(track: Track, mode: string): TrackRecord {
+  const record = track?.records?.[mode];
+  const overall = track?.record?.mode == mode ? track.record : undefined;
+  if (record && overall) {
+    return overall.time < record.time ? overall : record;
+  }
+  return record || overall;
+}
+
+// Saves a lap as the track's record and/or as the record for its session type.
+// Returns the updated tracks, or null if the lap beats neither.
 export function setTrackRecord(tracks: Tracks, id: string, record: TrackRecord): Tracks {
   const track = tracks.tracks.find(t => t.id == id);
-  if (!track || (track.record && track.record.time <= record.time)) {
+  if (!track) {
     return null;
   }
-  return updateTrack(tracks, id, {record: record});
+  const changes: Partial<Track> = {};
+  if (!track.record || record.time < track.record.time) {
+    changes.record = record;
+  }
+  const modeRecord = getModeRecord(track, record.mode);
+  if (!modeRecord || record.time < modeRecord.time) {
+    changes.records = Object.assign({}, track.records, {[record.mode]: record});
+  }
+  return Object.keys(changes).length ? updateTrack(tracks, id, changes) : null;
 }

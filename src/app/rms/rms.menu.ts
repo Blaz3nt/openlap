@@ -26,6 +26,10 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   @Input() addToChampionship: () => void;
 
+  @Input() canReport: boolean;
+
+  @Input() report: () => void;
+
   options = new Options();
 
   private subscription: Subscription;
@@ -41,6 +45,16 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   set sectors(value) {
     this.options.sectors = value;
+    this.settings.setOptions(this.options);
+    this.dismiss();
+  }
+
+  get pitwall() {
+    return this.options.pitwall;
+  }
+
+  set pitwall(value) {
+    this.options.pitwall = value;
     this.settings.setOptions(this.options);
     this.dismiss();
   }
@@ -110,6 +124,12 @@ export class RmsMenu implements OnDestroy, OnInit  {
       } else {
         this.cancel();
       }
+    });
+  }
+
+  onReport() {
+    this.dismiss().then(() => {
+      this.report();
     });
   }
 

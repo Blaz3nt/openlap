@@ -110,6 +110,32 @@
     }
   }
 
+  /* records per session type */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ol-line);
+  }
+
+  .mode {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    b {
+      font-size: 20px;
+    }
+    small {
+      color: var(--ol-muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
   .norecord {
     margin: 0;
     color: var(--ol-muted);

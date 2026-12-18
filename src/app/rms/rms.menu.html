@@ -6,7 +6,13 @@
     <ion-checkbox [(ngModel)]="sectors" translate>Sector times</ion-checkbox>
   </ion-item>
   <ion-item>
+    <ion-checkbox [(ngModel)]="pitwall" translate>Pit wall: delta and fuel</ion-checkbox>
+  </ion-item>
+  <ion-item>
     <ion-checkbox [(ngModel)]="speech" translate>Notifications</ion-checkbox>
+  </ion-item>
+  <ion-item button [disabled]="!canReport" (click)="onReport()">
+    <ion-label>{{'Session report' | translate}}</ion-label>
   </ion-item>
   <ion-item button [disabled]="!active" (click)="onCancel()">
     <ion-label><span translate>Cancel</span>&hellip;</ion-label>

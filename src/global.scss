@@ -95,6 +95,12 @@ ion-toolbar ion-back-button {
     margin: 0 4px;
 }
 
+/* keep neighbouring toolbar buttons (e.g. sound and menu) far enough apart
+   that a gloved or hurried tap doesn't hit the wrong one */
+ion-toolbar ion-buttons {
+    gap: 10px;
+}
+
 /* buttons with a text label (Start, OK, Cancel, CODE…): padded pills; this must
    be at least as specific as the icon-button rule above, which zeroes padding */
 ion-toolbar ion-buttons ion-button.in-toolbar.in-buttons:not(.button-has-icon-only) {

@@ -1,0 +1,139 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="key ? '/profiles' : '/'"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span *ngIf="!key" translate>Driver profiles</span>
+      <span *ngIf="key">{{profile?.name}}</span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- all drivers -->
+  <div class="profiles" *ngIf="!key">
+    <p class="empty" *ngIf="loaded && !profiles.length" translate>
+      No profiles yet. Give your drivers names when you start a session, and every lap they drive builds their profile.
+    </p>
+    <a class="card summary" *ngFor="let p of profiles; trackBy: trackProfile" [routerLink]="['/profiles', p.key]">
+      <span class="stripe" [style.background-color]="p.color"></span>
+      <span class="head">
+        <span class="name">{{p.name}}</span>
+        <span class="titles" *ngIf="p.titles.length">
+          <ion-icon name="trophy-sharp"></ion-icon> &times;{{p.titles.length}}
+        </span>
+      </span>
+      <span class="numbers">
+        <span><b class="ol-num">{{p.wins}}</b> {{'Wins' | translate}}</span>
+        <span><b class="ol-num">{{p.podiums}}</b> {{'Podiums' | translate}}</span>
+        <span><b class="ol-num">{{p.races}}</b> {{'Races' | translate}}</span>
+        <span><b class="ol-num">{{p.laps}}</b> {{'Laps' | translate}}</span>
+      </span>
+      <span class="form" *ngIf="p.form.length">
+        <span class="ol-label">{{'Form' | translate}}</span>
+        <span class="result" *ngFor="let f of p.form" [ngClass]="'p' + f.position">{{f.position}}</span>
+      </span>
+    </a>
+  </div>
+
+  <!-- one driver -->
+  <div class="profile" *ngIf="key && profile">
+    <header class="hero">
+      <span class="stripe" [style.background-color]="profile.color"></span>
+      <div class="who">
+        <span class="name ol-display">{{profile.name}}</span>
+        <span class="sub">
+          <span *ngIf="profile.car !== undefined">{{'Usually car {{number}}' | translate:{number: profile.car + 1} }} &middot;</span>
+          {{'Racing since {{date}}' | translate:{date: (profile.firstSeen | date:'mediumDate')} }}
+        </span>
+      </div>
+      <div class="trophies" *ngIf="profile.titles.length">
+        <span class="trophy" *ngFor="let t of profile.titles" [title]="t.name">
+          <ion-icon name="trophy-sharp"></ion-icon>
+          <span>{{t.name}}</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="tiles">
+      <div class="tile"><span class="value ol-num">{{profile.titles.length}}</span><span class="label">{{'Titles' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.wins}}</span><span class="label">{{'Wins' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.podiums}}</span><span class="label">{{'Podiums' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.poles}}</span><span class="label">{{'Poles' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.fastestLaps}}</span><span class="label">{{'Fastest laps' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.recordsHeld}}</span><span class="label">{{'Track records' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.races}}</span><span class="label">{{'Races' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{winRate(profile)}}%</span><span class="label">{{'Win rate' | translate}}</span></div>
+      <div class="tile" *ngIf="profile.avgFinish"><span class="value ol-num">{{profile.avgFinish.toFixed(1)}}</span><span class="label">{{'Average finish' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.laps}}</span><span class="label">{{'Laps driven' | translate}}</span></div>
+      <div class="tile"><span class="value ol-num">{{profile.sessions}}</span><span class="label">{{'Sessions' | translate}}</span></div>
+    </div>
+
+    <section class="card" *ngIf="profile.form.length">
+      <h2 class="ol-label">{{'Recent races' | translate}}</h2>
+      <div class="formlist">
+        <a class="formitem" *ngFor="let f of profile.form" [routerLink]="['/results', f.sessionId]">
+          <span class="result big" [ngClass]="'p' + f.position">P{{f.position}}</span>
+          <span class="where">{{f.trackName || ('No track selected' | translate)}}</span>
+          <span class="when">{{f.date | date:'shortDate'}}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="ol-label">{{'Personal bests' | translate}}</h2>
+      <p class="empty" *ngIf="!profile.tracks.length" translate>No laps on a selected track yet. Choose a track when you start a session to record personal bests.</p>
+      <div class="track" *ngFor="let t of profile.tracks">
+        <h3>{{t.trackName}}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>{{'Session' | translate}}</th>
+              <th class="num">{{'Personal best' | translate}}</th>
+              <th class="num">{{'Ideal lap' | translate}}</th>
+              <th class="num">{{'Track record' | translate}}</th>
+              <th class="num count">{{'Sessions' | translate}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of t.bests">
+              <td>{{modeName(b.mode) | translate}}</td>
+              <td class="num">
+                <a class="pb" [routerLink]="['/results', b.sessionId]" [class.record]="b.isRecord">{{b.time | time:'s.sss'}}</a>
+                <small class="date">{{b.date | date:'shortDate'}}</small>
+              </td>
+              <td class="num">{{b.ideal | time:'s.sss'}}</td>
+              <td class="num">
+                <ng-container *ngIf="b.isRecord; else gap"><span class="holder">{{'Holder' | translate}}</span></ng-container>
+                <ng-template #gap>
+                  <ng-container *ngIf="b.record">{{b.record | time:'s.sss'}} <small class="gap">{{(b.time - b.record) | time:'+s.sss'}}</small></ng-container>
+                </ng-template>
+              </td>
+              <td class="num count">{{b.sessions}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" *ngIf="profile.tracks.length" translate>Ideal lap: best sectors from all sessions combined (needs sector sensors).</p>
+    </section>
+
+    <section class="card" *ngIf="profile.rivals.length">
+      <h2 class="ol-label">{{'Head to head' | translate}}</h2>
+      <div class="rival" *ngFor="let r of profile.rivals">
+        <span class="name"><span class="key" [style.background-color]="r.color"></span>{{r.name}}</span>
+        <span class="score ol-num">{{r.ahead}} &ndash; {{r.behind}}</span>
+        <span class="bar" [attr.aria-hidden]="true">
+          <span class="ahead" [style.flex-grow]="r.ahead" [style.background-color]="profile.color"></span>
+          <span class="behind" [style.flex-grow]="r.behind" [style.background-color]="r.color"></span>
+        </span>
+      </div>
+      <p class="note" translate>Races finished ahead – behind.</p>
+    </section>
+  </div>
+
+  <div class="ion-padding" *ngIf="key && loaded && !profile">
+    <p translate>No profile for this driver.</p>
+  </div>
+</ion-content>

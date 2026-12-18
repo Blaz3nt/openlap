@@ -22,7 +22,7 @@
                   [value]="championships.current"
                   (ionChange)="onSelectChampionship($event)"
                   [attr.aria-label]="'Championship' | translate">
-        <ion-select-option *ngFor="let c of championships.championships" [value]="c.id">{{c.name}}</ion-select-option>
+        <ion-select-option *ngFor="let c of championships.championships" [value]="c.id">{{c.name}}{{c.ended ? ' ✓' : ''}}</ion-select-option>
         <ion-select-option [value]="newChampionship">{{'New championship' | translate}}&hellip;</ion-select-option>
       </ion-select>
     </ion-item>
@@ -58,11 +58,35 @@
     <div *ngIf="!standings.length" class="ion-padding">
       <p translate>No rounds recorded yet. When a race has finished, choose "Add to championship" from the race menu.</p>
     </div>
-    <div class="podium" *ngIf="podium.length">
+    <!-- an ended championship crowns its champion -->
+    <section class="champion" *ngIf="champion">
+      <div class="confetti" *ngIf="celebrate" aria-hidden="true">
+        <i *ngFor="let c of confetti" [style.left.%]="c.left" [style.background-color]="c.color"
+           [style.animation-delay.s]="c.delay" [style.animation-duration.s]="c.duration"
+           [style.transform]="'rotate(' + c.rotate + 'deg)'"></i>
+      </div>
+      <ion-icon class="cup" name="trophy-sharp" aria-hidden="true"></ion-icon>
+      <span class="ol-label">{{'Champion' | translate}}</span>
+      <span class="name">{{getName(champion.id, champion.name) || ('Driver {{number}}' | translate:{number: champion.id + 1})}}</span>
+      <span class="facts">
+        {{'{{points}} points' | translate:{points: champion.points} }}
+        &middot; {{(champion.wins == 1 ? '1 win' : '{{wins}} wins') | translate:{wins: champion.wins} }}
+        <ng-container *ngIf="margin !== undefined">&middot; {{(margin == 1 ? 'won by 1 point' : 'won by {{margin}} points') | translate:{margin: margin} }}</ng-container>
+      </span>
+      <span class="season">
+        {{championship.name}} &middot; {{(championship.rounds.length == 1 ? '1 round' : '{{count}} rounds') | translate:{count: championship.rounds.length} }}
+        &middot; {{'ended {{date}}' | translate:{date: (championship.ended | date:'mediumDate')} }}
+      </span>
+    </section>
+
+    <div class="podium" *ngIf="podium.length" [class.final]="championship.ended">
       <div class="step" *ngFor="let p of podium" [ngClass]="'p' + p.pos">
         <span class="name">{{getName(p.standing.id, p.standing.name) || ('Driver {{number}}' | translate:{number: p.standing.id + 1})}}</span>
         <span class="pts ol-num">{{p.standing.points}} <small>{{'Points' | translate}}</small></span>
-        <div class="block"><span>{{p.pos}}</span></div>
+        <div class="block">
+          <span class="medal" *ngIf="championship.ended" aria-hidden="true"></span>
+          <span>{{p.pos}}</span>
+        </div>
       </div>
     </div>
     <ion-list *ngIf="rest.length">
@@ -81,6 +105,13 @@
         <ion-label class="stat points">{{s.points}}</ion-label>
       </ion-item>
     </ion-list>
+    <div class="end-season" *ngIf="!championship.ended && standings.length">
+      <ion-button fill="outline" (click)="confirmEnd(championship)">
+        <ion-icon name="trophy-sharp" slot="start"></ion-icon>
+        {{'End championship' | translate}}
+      </ion-button>
+      <ion-note translate>Ends the season and crowns the leader as champion.</ion-note>
+    </div>
   </div>
 
   <div *ngSwitchCase="'rounds'">
@@ -92,12 +123,13 @@
         <ion-label>
           {{'Round {{number}}' | translate:{number: item.index + 1} }}
           <ion-note>
+            <span *ngIf="item.round.trackName">&middot; {{item.round.trackName}}</span>
             &middot; {{item.round.date | date:'short'}}
             <span *ngIf="item.round.laps">&middot; {{'{{total}} Laps' | translate:{total: item.round.laps} }}</span>
             <span *ngIf="!item.round.laps && item.round.time">&middot; {{item.round.time | time:'h:mm:ss'}}</span>
           </ion-note>
         </ion-label>
-        <ion-button (click)="deleteRound(item.index)">
+        <ion-button *ngIf="!championship.ended" (click)="deleteRound(item.index)">
           <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
         </ion-button>
       </ion-list-header>

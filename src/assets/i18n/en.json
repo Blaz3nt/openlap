@@ -189,6 +189,170 @@
   "Track record": "Track record",
   "Tracks": "Tracks",
 
+
+  "No track selected": "No track selected",
+  "Classification": "Classification",
+  "Pos": "Pos",
+  "Grid": "Grid",
+  "Laps": "Laps",
+  "Best": "Best",
+  "Average": "Average",
+  "Consistency": "Consistency",
+  "Pits": "Pits",
+  "Close": "Close",
+  "Best lap": "Best lap",
+  "Previous best": "Previous best",
+  "Ideal lap": "Ideal lap",
+  "{{time}} left on the table": "{{time}} left on the table",
+  "{{count}} clean laps": "{{count}} clean laps",
+  "Fuel per lap": "Fuel per lap",
+  "About {{laps}} laps on a full tank": "About {{laps}} laps on a full tank",
+  "Pit stops": "Pit stops",
+  "Lap": "Lap",
+  "Best sectors": "Best sectors",
+  "Fastest laps": "Fastest laps",
+  "Lap times": "Lap times",
+  "Positions": "Positions",
+  "Gaps": "Gaps",
+  "Race positions lap by lap": "Race positions lap by lap",
+  "Gap to the leader lap by lap": "Gap to the leader lap by lap",
+  "Lap times lap by lap": "Lap times lap by lap",
+  "Lap by lap": "Lap by lap",
+  "Not finished": "Not finished",
+  "Average and consistency use clean laps only: no pit stop and no more than 30% slower than usual. Tap a driver for details.":
+    "Average and consistency use clean laps only: no pit stop and no more than 30% slower than usual. Tap a driver for details.",
+  "Spread of clean laps": "Spread of clean laps",
+  "Seconds behind the leader at the line. Open markers on the bottom edge are a lap or more behind.":
+    "Seconds behind the leader at the line. Open markers on the bottom edge are a lap or more behind.",
+  "Lower is faster. Open markers on the top edge are slow laps, such as pit stops or crashes.":
+    "Lower is faster. Open markers on the top edge are slow laps, such as pit stops or crashes.",
+  "Purple: fastest lap of the session. Green: driver's best lap. P: pit stop.":
+    "Purple: fastest lap of the session. Green: driver's best lap. P: pit stop.",
+  "This session is no longer saved.": "This session is no longer saved.",
+  "All results": "All results",
+  "Time / Gap": "Time / Gap",
+  "Gap": "Gap",
+  "Lap 0 is the starting grid. Positions are the order cars crossed the line on each lap.":
+    "Lap 0 is the starting grid. Positions are the order cars crossed the line on each lap.",
+  "Positions are the order cars crossed the line on each lap.":
+    "Positions are the order cars crossed the line on each lap.",
+  "Results copied": "Results copied",
+  "All": "All",
+  "Practice": "Practice",
+  "Results": "Results",
+  "No sessions yet. Every session with at least one lap is saved here automatically, lap by lap.":
+    "No sessions yet. Every session with at least one lap is saved here automatically, lap by lap.",
+  "Delete this session? It will no longer count towards driver profiles.":
+    "Delete this session? It will no longer count towards driver profiles.",
+  "Highlight a driver": "Highlight a driver",
+  "Podiums": "Podiums",
+  "Form": "Form",
+  "Usually car {{number}}": "Usually car {{number}}",
+  "Racing since {{date}}": "Racing since {{date}}",
+  "Titles": "Titles",
+  "Poles": "Poles",
+  "Track records": "Track records",
+  "Win rate": "Win rate",
+  "Average finish": "Average finish",
+  "Laps driven": "Laps driven",
+  "Sessions": "Sessions",
+  "Recent races": "Recent races",
+  "Personal bests": "Personal bests",
+  "Personal best": "Personal best",
+  "Holder": "Holder",
+  "Head to head": "Head to head",
+  "Driver profiles": "Driver profiles",
+  "No profiles yet. Give your drivers names when you start a session, and every lap they drive builds their profile.":
+    "No profiles yet. Give your drivers names when you start a session, and every lap they drive builds their profile.",
+  "No laps on a selected track yet. Choose a track when you start a session to record personal bests.":
+    "No laps on a selected track yet. Choose a track when you start a session to record personal bests.",
+  "Ideal lap: best sectors from all sessions combined (needs sector sensors).":
+    "Ideal lap: best sectors from all sessions combined (needs sector sensors).",
+  "Races finished ahead – behind.": "Races finished ahead – behind.",
+  "No profile for this driver.": "No profile for this driver.",
+  "Ghost & pace car": "Ghost & pace car",
+  "Ghost car": "Ghost car",
+  "Pace car": "Pace car",
+  "Program the car": "Program the car",
+  "Done by the app": "Done by the app",
+  "Back": "Back",
+  "Press CODE": "Press CODE",
+  "Next": "Next",
+  "Program again": "Program again",
+  "Use it": "Use it",
+  "Send out or call in the pace car": "Send out or call in the pace car",
+  "The ghost car (car 7) drives laps on its own at a fixed speed: a target to chase in practice, or traffic in a race.":
+    "The ghost car (car 7) drives laps on its own at a fixed speed: a target to chase in practice, or traffic in a race.",
+  "The pace car (car 8) waits in the pit lane and comes out when you send it, e.g. after a crash. It needs the Carrera pit lane add-on.":
+    "The pace car (car 8) waits in the pit lane and comes out when you send it, e.g. after a crash. It needs the Carrera pit lane add-on.",
+  "Connect to the Control Unit first: the app needs it to press CODE for you.":
+    "Connect to the Control Unit first: the app needs it to press CODE for you.",
+  "If the LEDs don't light up as described, press CODE on the Control Unit yourself the same number of times, then tap Next.":
+    "If the LEDs don't light up as described, press CODE on the Control Unit yourself the same number of times, then tap Next.",
+  "Only the car being programmed may be on the track. To change its speed, program it again.":
+    "Only the car being programmed may be on the track. To change its speed, program it again.",
+  "Always on": "Always on",
+  "Same as the Pace Car button on the Control Unit and in race control. A called-in pace car returns to the pit lane within the lap.":
+    "Same as the Pace Car button on the Control Unit and in race control. A called-in pace car returns to the pit lane within the lap.",
+  "Done": "Done",
+  "Ghost car programmed.": "Ghost car programmed.",
+  "Pace car programmed.": "Pace car programmed.",
+  "Put the car you want as the ghost car on the track. Take every other car off.":
+    "Put the car you want as the ghost car on the track. Take every other car off.",
+  "Tap \"Press CODE\". The app presses CODE twice for you; the first two LEDs on the Control Unit light up.":
+    "Tap \"Press CODE\". The app presses CODE twice for you; the first two LEDs on the Control Unit light up.",
+  "Press the lane-change button on a controller. LEDs 3 to 5 light up one after another. Wait until the middle LED lights again.":
+    "Press the lane-change button on a controller. LEDs 3 to 5 light up one after another. Wait until the middle LED lights again.",
+  "Pull the controller's throttle until the car drives at the speed you want the ghost car to go.":
+    "Pull the controller's throttle until the car drives at the speed you want the ghost car to go.",
+  "Press the lane-change button again. The ghost car is programmed and keeps this speed until you program it again.":
+    "Press the lane-change button again. The ghost car is programmed and keeps this speed until you program it again.",
+  "You need the pit lane add-on for a pace car. Put the car you want as the pace car on the track and take every other car off.":
+    "You need the pit lane add-on for a pace car. Put the car you want as the pace car on the track and take every other car off.",
+  "Tap \"Press CODE\". The app presses CODE three times for you; the first three LEDs on the Control Unit light up.":
+    "Tap \"Press CODE\". The app presses CODE three times for you; the first three LEDs on the Control Unit light up.",
+  "Press the lane-change button on a controller. LEDs 2 to 5 light up one after another. Wait until the middle LED lights again.":
+    "Press the lane-change button on a controller. LEDs 2 to 5 light up one after another. Wait until the middle LED lights again.",
+  "Pull the controller's throttle until the car drives at the speed you want the pace car to go.":
+    "Pull the controller's throttle until the car drives at the speed you want the pace car to go.",
+  "Press the lane-change button again. The pace car is programmed and drives into the pit lane.":
+    "Press the lane-change button again. The pace car is programmed and drives into the pit lane.",
+  "Champion": "Champion",
+  "{{points}} points": "{{points}} points",
+  "1 win": "1 win",
+  "won by 1 point": "won by 1 point",
+  "1 round": "1 round",
+  "{{wins}} wins": "{{wins}} wins",
+  "won by {{margin}} points": "won by {{margin}} points",
+  "{{count}} rounds": "{{count}} rounds",
+  "ended {{date}}": "ended {{date}}",
+  "End championship": "End championship",
+  "Ends the season and crowns the leader as champion.":
+    "Ends the season and crowns the leader as champion.",
+  "Reopen championship": "Reopen championship",
+  "End {{name}} and crown the champion? No more races can be added; you can reopen it later.":
+    "End {{name}} and crown the champion? No more races can be added; you can reopen it later.",
+  "Starting grid": "Starting grid",
+  "Car {{number}}": "Car {{number}}",
+  "Reversed qualifying": "Reversed qualifying",
+  "No laps recorded yet": "No laps recorded yet",
+  "Session report": "Session report",
+  "Pit wall: delta and fuel": "Pit wall: delta and fuel",
+  "Any order": "Any order",
+  "From qualifying": "From qualifying",
+  "RANGE: laps left on the fuel in the tank":
+    "RANGE: laps left on the fuel in the tank",
+  "DELTA: time against own best lap, live at each sector":
+    "DELTA: time against own best lap, live at each sector",
+  "DELTA: last lap against own best lap": "DELTA: last lap against own best lap",
+  "Lap {{number}}": "Lap {{number}}",
+  "Most consistent": "Most consistent",
+  "Biggest climber": "Biggest climber",
+  "P{{from}} to P{{to}}": "P{{from}} to P{{to}}",
+  "Best sectors combined": "Best sectors combined",
+  "{{name}} has ended. Start a new championship for this race?":
+    "{{name}} has ended. Start a new championship for this race?",
+
   "notifications": {
     "locale": "en-US",
     "example": "This is an example for speech synthesis in English",

@@ -13,31 +13,25 @@
         {{item.driver?.code}}
     </ng-template>
     <ng-template ngSwitchCase="time">
-        <span [ngSwitch]="item.position == 0 || !ranked || !ranked.length ? '' : (ranked[0].laps - item.laps).toString()">
-            <ng-template ngSwitchCase="">
-                {{item.time | time:'m:ss.sss'}}
-            </ng-template>
-            <ng-template ngSwitchCase="0">
-                {{(item.time - (ranked && ranked.length ? ranked[0].time : item.time)) | time:'+s.sss'}}
-            </ng-template>
-            <ng-template ngSwitchCase="1">
-                +1 Lap
-            </ng-template>
-            <ng-template ngSwitchDefault>
-                +{{(ranked && ranked.length ? ranked[0].laps - item.laps : 0)}} Laps
-            </ng-template>
+        <!-- leader: race time; others: gap to the leader, compared on the same lap -->
+        <span *ngIf="leaderGap(item) as g; else racetime">
+            <ng-container [ngSwitch]="g.laps">
+                <ng-template [ngSwitchCase]="0">{{g.time | time:'+s.sss'}}</ng-template>
+                <ng-template [ngSwitchCase]="1">+1 Lap</ng-template>
+                <ng-template ngSwitchDefault>+{{g.laps}} Laps</ng-template>
+            </ng-container>
         </span>
+        <ng-template #racetime>{{item.time | time:'m:ss.sss'}}</ng-template>
     </ng-template>
-    <ng-template ngSwitchCase="bestlap">
-        <span [ngClass]="{notime: !item.best[0]}">
-            {{(item.best[0] | time:'s.sss') || 'NO&thinsp;TIME'}}
+    <!-- race: gap to the car ahead, compared on the same lap -->
+    <ng-template ngSwitchCase="interval">
+        <span *ngIf="gapTo(item, 1) as g" class="interval" [class.close]="!g.laps && g.time < 1000">
+            <ng-container [ngSwitch]="g.laps">
+                <ng-template [ngSwitchCase]="0">{{g.time | time:'+s.sss'}}</ng-template>
+                <ng-template [ngSwitchCase]="1">+1 Lap</ng-template>
+                <ng-template ngSwitchDefault>+{{g.laps}} Laps</ng-template>
+            </ng-container>
         </span>
-    </ng-template>
-    <ng-template ngSwitchCase="gap">
-        {{(item.position && item.best[0] && ranked && ranked.length && ranked[0].best[0] ? item.best[0] - ranked[0].best[0] : null) | time:'+s.sss'}}
-    </ng-template>
-    <ng-template ngSwitchCase="int">
-        {{(item.position && item.best[0] && ranked && ranked.length > item.position - 1 && ranked[item.position - 1].best[0] ? item.best[0] - ranked[item.position - 1].best[0] : null) | time:'+s.sss'}}
     </ng-template>
     <ng-template ngSwitchCase="lastlap">
         <span [ngClass]="{best: item.last[0] == item.best[0], allbest: item.last[0] == best[0], notime: !item.last[0]}">
@@ -67,6 +61,20 @@
     </ng-template>
     <ng-template ngSwitchCase="fuel">
         <gauge [max]="15" [value]="item.fuel">&nbsp;</gauge>
+    </ng-template>
+    <ng-template ngSwitchCase="delta">
+        <span class="delta" [ngClass]="{faster: item.delta < 0, slower: item.delta > 0, live: item.deltaLive}">
+            {{item.delta | time:'±s.sss'}}
+        </span>
+    </ng-template>
+    <ng-template ngSwitchCase="fuellaps">
+        <span class="fuellaps" [ngClass]="{low: item.fuelLaps < 2}">{{floor(item.fuelLaps)}}</span>
+    </ng-template>
+    <ng-template ngSwitchCase="strategy">
+        <span class="plan nostop" *ngIf="item.plan == 'nostop'">NO STOP</span>
+        <span class="plan box" *ngIf="item.plan == 'box'" [class.now]="item.boxIn == 0">
+            {{item.boxIn == 0 ? 'BOX NOW' : 'BOX ' + item.boxIn}}<small *ngIf="item.stops > 1"> &middot; {{item.stops}} STOPS</small>
+        </span>
     </ng-template>
     <ng-template ngSwitchCase="status">
         <checkerboard [cols]="7" [rows]="5" *ngIf="item.finished"></checkerboard>

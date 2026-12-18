@@ -4,6 +4,10 @@
                   [ngClass]="isOddRow ? 'odd' : 'even'"
                   [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
 </leaderboard-item>
+<div class="pitwall-key" *ngIf="pitwall">
+    {{(sectors ? 'DELTA: time against own best lap, live at each sector' : 'DELTA: last lap against own best lap') | translate}}
+    <ng-container *ngIf="pitlane"> &middot; {{'RANGE: laps left on the fuel in the tank' | translate}}</ng-container>
+</div>
 <ion-modal [isOpen]="detail != null" (willDismiss)="onWillDismissDetails($event)">
     <!-- FIXME: ng-template necessary? -->
     <ng-template>

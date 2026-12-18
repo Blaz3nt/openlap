@@ -64,11 +64,47 @@ export class ChampionshipPage implements OnDestroy, OnInit {
     this.subscription.unsubscribe();
   }
 
-  // top three on a podium (2nd, 1st, 3rd from left to right) once there are three drivers
+  // top three on a podium (2nd, 1st, 3rd from left to right); an ended
+  // championship gets its podium even with only two drivers
   get podium(): {pos: number, standing: Standing}[] {
     const s = this.standings;
-    return s.length >= 3 ? [{pos: 2, standing: s[1]}, {pos: 1, standing: s[0]}, {pos: 3, standing: s[2]}] : [];
+    if (s.length >= 3) {
+      return [{pos: 2, standing: s[1]}, {pos: 1, standing: s[0]}, {pos: 3, standing: s[2]}];
+    } else if (s.length == 2 && this.championship?.ended) {
+      return [{pos: 2, standing: s[1]}, {pos: 1, standing: s[0]}];
+    } else {
+      return [];
+    }
   }
+
+  get champion(): Standing {
+    return this.championship?.ended ? this.standings[0] : undefined;
+  }
+
+  // the margin of the title win, in points
+  get margin(): number {
+    return this.standings.length >= 2 ? this.standings[0].points - this.standings[1].points : undefined;
+  }
+
+  // set when the championship is ended here, so the confetti falls just then
+  celebrate = false;
+
+  // confetti pieces in the podium drivers' colours and gold
+  get confetti() {
+    if (!this._confetti) {
+      const colors = ['#d4af37', '#c0c4c8', '#b87333', ...this.podium.map(p => this.getColor(p.standing.id))].filter(c => c);
+      this._confetti = Array.from({length: 48}, (_, i) => ({
+        left: Math.round(Math.random() * 100),
+        delay: (Math.random() * 1.2).toFixed(2),
+        duration: (2.4 + Math.random() * 1.6).toFixed(2),
+        rotate: Math.round(Math.random() * 360),
+        color: colors[i % colors.length]
+      }));
+    }
+    return this._confetti;
+  }
+
+  private _confetti: {left: number, delay: string, duration: string, rotate: number, color: string}[];
 
   // everyone not on the podium
   get rest(): Standing[] {
@@ -118,7 +154,13 @@ export class ChampionshipPage implements OnDestroy, OnInit {
     }
     this.alert.show({
       header: championship.name,
-      buttons: [{
+      buttons: [championship.ended ? {
+        text: 'Reopen championship',
+        handler: () => this.update({ended: undefined})
+      } : {
+        text: 'End championship',
+        handler: () => this.confirmEnd(championship)
+      }, {
         text: 'Rename',
         handler: () => {
           this.promptName('Rename championship', championship.name).then(name => {
@@ -166,6 +208,25 @@ export class ChampionshipPage implements OnDestroy, OnInit {
 
   trackRound(_: number, item: {round: ChampionshipRound, index: number}) {
     return item.round.date;
+  }
+
+  confirmEnd(championship: Championship) {
+    this.alert.show({
+      header: 'End championship',
+      message: 'End {{name}} and crown the champion? No more races can be added; you can reopen it later.',
+      messageParams: {name: championship.name},
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'End championship',
+        handler: () => {
+          this.celebrate = true;
+          this.segment = 'standings';
+          this.save(updateChampionship(this.championships, championship.id, {ended: Date.now()}));
+        }
+      }]
+    });
   }
 
   private confirmDelete(championship: Championship) {

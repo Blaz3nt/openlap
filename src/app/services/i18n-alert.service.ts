@@ -14,7 +14,8 @@ export class I18nAlertService {
 
   constructor(private alert: AlertController, private translate: TranslateService) {}
   
-  async show(opts?: AlertOptions) {
+  // messageParams fill in placeholders such as {{name}} in the message
+  async show(opts?: AlertOptions & {messageParams?: Object}) {
     if (opts) {
       opts = await this.translateAlertOptions(opts);
     }
@@ -22,12 +23,12 @@ export class I18nAlertService {
     return await alert.present();
   }
 
-  private async translateAlertOptions(opts: AlertOptions) {
+  private async translateAlertOptions(opts: AlertOptions & {messageParams?: Object}) {
     // TODO: opts.inputs
     const [header, subHeader, message, buttons] = await Promise.all([
       this.translateString(opts.header),
       this.translateString(opts.subHeader),
-      this.translateString(opts.message as string),
+      this.translateString(opts.message as string, opts.messageParams),
       Promise.all((opts.buttons || []).map(button => {
         if (typeof button === 'string') {
           return this.translateString(button);
@@ -38,17 +39,19 @@ export class I18nAlertService {
         }
       }))
     ]);
-    return Object.assign({}, opts, {
+    const result = Object.assign({}, opts, {
       header: header,
       subHeader: subHeader,
       message: message,
       buttons: buttons
     });
+    delete result.messageParams;
+    return result;
   }
 
-  private translateString(key: string) {
+  private translateString(key: string, params?: Object) {
     if (key) {
-      return firstValueFrom(this.translate.get(key));
+      return firstValueFrom(this.translate.get(key, params));
     } else {
       return Promise.resolve(key);
     }

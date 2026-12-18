@@ -8,29 +8,35 @@ const FIELDS = [{
   // no fuel/pit lane
   practice: [
     'bestlap gap int lastlap laps status',
-    'bestlap sector1 sector2 sector3 lastlap status'
+    'bestlap sector1 sector2 sector3 lastlap status',
+    'bestlap lastlap delta laps status'
   ],
   qualifying: [
     'bestlap gap int lastlap laps status',
-    'bestlap sector1 sector2 sector3 lastlap status'
+    'bestlap sector1 sector2 sector3 lastlap status',
+    'bestlap lastlap delta laps status'
   ],
   race: [
     'time bestlap lastlap laps status',
     'time sector1 sector2 sector3 lastlap status',
+    'time interval lastlap delta laps pits status'
   ]
 }, {
   // with fuel/pit lane
   practice: [
     'bestlap gap int lastlap laps fuel status',
-    'bestlap sector1 sector2 sector3 lastlap fuel status'
+    'bestlap sector1 sector2 sector3 lastlap fuel status',
+    'bestlap lastlap delta fuel fuellaps status'
   ],
   qualifying: [
     'bestlap gap int lastlap laps fuel status',
-    'bestlap sector1 sector2 sector3 lastlap fuel status'
+    'bestlap sector1 sector2 sector3 lastlap fuel status',
+    'bestlap lastlap delta fuel fuellaps status'
   ],
   race: [
     'time bestlap lastlap laps pits fuel status',
-    'time sector1 sector2 sector3 lastlap fuel status'
+    'time sector1 sector2 sector3 lastlap fuel status',
+    'time interval lastlap delta fuel fuellaps strategy status'
   ]
 }];
 
@@ -55,6 +61,14 @@ export class LeaderboardItem {
   gridpos?: number;
   refuel?: boolean;
   finished?: boolean;
+  // pit wall
+  delta?: number;  // milliseconds against the driver's best lap; negative is faster
+  deltaLive?: boolean;  // delta from sector splits of the lap in progress
+  fuelLaps?: number;  // laps left on the fuel in the tank
+  remainingLaps?: number;  // laps left in the session, if known
+  boxIn?: number;  // laps that can still be completed before a stop
+  stops?: number;  // pit stops still needed
+  plan?: 'nostop' | 'box';
 }
 
 // TODO: merge with LeaderboardItem, i.e. times == laptimes?
@@ -80,6 +94,8 @@ export class LeaderboardComponent implements OnDestroy {
   @Input() sectors: boolean;
 
   @Input() pitlane: boolean;
+
+  @Input() pitwall: boolean;
 
   @Input() set items(items: LeaderboardItem[]) {
     this._items = items;
@@ -118,7 +134,7 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get fields() {
-    const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
+    const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.pitwall ? 2 : this.sectors ? 1 : 0];
     return ((this.platform.isPortrait() ? 'code' : 'number name') + ' ' + f).split(/\s+/);
   }
 

@@ -1,0 +1,159 @@
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ol-line);
+  background: var(--ol-panel-alt);
+  color: var(--ol-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  &[aria-pressed="true"] {
+    border-color: var(--ol-text-2);
+  }
+  &.dim {
+    color: var(--ol-muted);
+    .key {
+      opacity: 0.35;
+    }
+  }
+}
+
+.key {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.plot {
+  position: relative;
+  touch-action: pan-y;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid line {
+  stroke: var(--ol-line);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.axis text {
+  fill: var(--ol-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ytick {
+  text-anchor: end;
+}
+
+.xtick {
+  text-anchor: middle;
+}
+
+.crosshair {
+  stroke: var(--ol-text-2);
+  stroke-width: 1;
+}
+
+.series {
+  transition: opacity 0.15s;
+  &.dim {
+    opacity: 0.15;
+  }
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.series.focus .line {
+  stroke-width: 3;
+}
+
+.clipped {
+  fill: var(--ol-bg);
+  stroke-width: 2;
+}
+
+/* a ring in the surface colour keeps markers readable where lines cross */
+.marker {
+  stroke: var(--ol-bg);
+  stroke-width: 2;
+}
+
+.leader {
+  stroke: var(--ol-muted);
+  stroke-width: 1;
+}
+
+.endlabel {
+  fill: var(--ol-text);
+  font-family: var(--ol-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.tooltip {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  min-width: 150px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ol-line-strong);
+  background: var(--ol-raised);
+  color: var(--ol-text);
+  font-size: 13px;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  .head {
+    margin-bottom: 4px;
+    color: var(--ol-muted);
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.6;
+  }
+  .name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}

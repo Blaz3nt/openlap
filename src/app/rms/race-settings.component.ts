@@ -79,7 +79,8 @@ function createRaceForm(fb: FormBuilder, params: Record<string, any>) {
     stopfin: new FormControl(params['stopfin'] || false),
     drivers: new FormControl(params['drivers'] || ''),
     auto: new FormControl(params['auto'] || false),
-    pace: new FormControl(params['pace'] || false)
+    pace: new FormControl(params['pace'] || false),
+    grid: new FormControl(params['grid'] || '')
   }, {
     validators: lapsOrTimeRequired
   } as AbstractControlOptions);
@@ -100,6 +101,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() drivers: number;
   @Input() auto: boolean;
   @Input() pace: boolean;
+  @Input() grid: '' | 'qualifying' | 'reverse';
 
   form: FormGroup;
 
@@ -263,9 +265,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   }
 
   private async loadDrivers() {
-    const [drivers, championships] = await firstValueFrom(combineLatest([
+    const [drivers, championships, history] = await firstValueFrom(combineLatest([
       this.settings.getDrivers(),
-      this.settings.getChampionships()
+      this.settings.getChampionships(),
+      this.settings.getHistory()
     ]));
     // unnamed cars are recorded in the championship as "Driver N"; don't offer those as people
     const placeholders: string[] = await Promise.all(drivers.map((_, i) => {
@@ -277,6 +280,9 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       for (const round of championship.rounds) {
         names.push(...round.results.map(r => r.name));
       }
+    }
+    for (const session of history.sessions) {
+      names.push(...session.results.filter(r => r.id < MAX_DRIVERS).map(r => r.name));
     }
     this.driverList = drivers;
     this.roster = [];
@@ -375,7 +381,8 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       auto: options.auto,
       pace: options.pace,
       slotmode: options.slotmode,
-      stopfin: options.stopfin
+      stopfin: options.stopfin,
+      grid: this.mode == 'race' ? (options.grid || '') : ''
     }));
   }
 
