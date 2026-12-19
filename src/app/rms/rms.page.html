@@ -17,6 +17,16 @@
 
 <ion-content>
   <div *ngIf="cu | async; else nocu">
+    <ng-container *ngIf="warnings | async as w">
+      <div class="cu-warning" role="alert" *ngIf="w.noPitLane">
+        <ion-icon name="warning-sharp" aria-hidden="true"></ion-icon>
+        <span>{{'Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.' | translate}}</span>
+      </div>
+      <div class="cu-warning" role="alert" *ngIf="w.sixDrivers && racingCars7or8">
+        <ion-icon name="warning-sharp" aria-hidden="true"></ion-icon>
+        <span>{{'The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.' | translate}}</span>
+      </div>
+    </ng-container>
     <section class="starting-grid" *ngIf="grid.length && (showGrid | async)" [attr.aria-label]="'Starting grid' | translate">
       <div class="grid-head">
         <span class="ol-label">{{'Starting grid' | translate}}</span>
@@ -37,7 +47,7 @@
         </li>
       </ol>
     </section>
-    <leaderboard [mode]="mode" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
+    <leaderboard [mode]="mode" [items]="items | async" [pitlane]="pitlane | async" [fuelMode]="fuelMode | async" [sectors]="sectors | async"
                  [pitwall]="pitwall | async">
     </leaderboard>
   </div>

@@ -6,10 +6,10 @@ import { PopoverController, MenuController, AlertController, ModalController } f
 import { TranslateService } from '@ngx-translate/core';
 
 import { Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, share, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, share, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AppSettings, Driver, Options, RaceOptions, SessionRecord, Track, TrackRecord } from '../app-settings';
-import { ControlUnit } from '../carrera';
+import { ControlUnit, ControlUnitMode, decodeMode } from '../carrera';
 import { addChampionship, addRound, createRound, getCurrentChampionship } from '../championship/championship';
 import { createSessionId, findQualifying, saveSession } from '../history/history';
 import { getCurrentTrack, getModeRecord, setTrackRecord } from '../tracks/tracks';
@@ -51,6 +51,8 @@ export class RmsPage implements OnDestroy, OnInit {
   options: Options;
   
   pitlane: Observable<boolean>;
+  fuelMode: Observable<'off' | 'normal' | 'real'>;
+  warnings: Observable<{noPitLane: boolean, sixDrivers: boolean}>;
   sectors: Observable<boolean>;
   pitwall: Observable<boolean>;
 
@@ -88,6 +90,8 @@ export class RmsPage implements OnDestroy, OnInit {
   private gridOrder: number[] = null;  // car IDs in starting order
   private pitLaps: number[][] = [];  // per car: laps on which it entered the pit lane
   private fuelAtLine: number[][] = [];  // per car: fuel level when crossing the line
+  private pitTimes: number[][] = [];  // per car: milliseconds in the pit lane, per stop
+  private currentFuelMode: 'off' | 'normal' | 'real' = undefined;
   private timeLeft: number = undefined;  // timed sessions: milliseconds left
 
   private sessionSubscription: Subscription;
@@ -112,16 +116,29 @@ export class RmsPage implements OnDestroy, OnInit {
       this.mode = 'practice';
     }
 
-    this.pitlane = cu.pipe(
+    const cuMode: Observable<ControlUnitMode> = cu.pipe(
       filter(cu => !!cu),
-      mergeMap(cu => cu.getMode()), 
+      mergeMap(cu => cu.getMode()),
       startWith(0),
       distinctUntilChanged(),
       // switching fuel mode on physical CU seems to toggle this for a short time, but
       // also seems to be a bit unreliable, so debounce to avoid spurious updates
       debounceTime(250),
-      map(value => (value & 0x03) != 0)
+      map(value => decodeMode(value)),
+      shareReplay({ bufferSize: 1, refCount: true })
     );
+
+    this.pitlane = cuMode.pipe(
+      map(mode => mode.fuel != 'off'),
+      distinctUntilChanged()
+    );
+
+    this.fuelMode = cuMode.pipe(
+      map(mode => mode.fuel),
+      distinctUntilChanged()
+    );
+
+    this.warnings = this.getWarnings(cu, cuMode);
 
     this.sectors = settings.getOptions().pipe(
       map(options => options.sectors)
@@ -168,6 +185,9 @@ export class RmsPage implements OnDestroy, OnInit {
     this.subscription.add(this.settings.getOptions().subscribe(options => {
       this.options = options;
     }));
+    this.subscription.add(this.fuelMode.subscribe(mode => {
+      this.currentFuelMode = mode;
+    }));
     this.subscription.add(this.settings.getTracks().subscribe(tracks => {
       const track = getCurrentTrack(tracks) || null;
       const saved = track?.record?.time ?? Infinity;
@@ -204,6 +224,7 @@ export class RmsPage implements OnDestroy, OnInit {
     this.sessionId = createSessionId();
     this.sessionDate = Date.now();
     this.pitLaps = [];
+    this.pitTimes = [];
     this.fuelAtLine = [];
     this.timeLeft = options.time || undefined;
     this.preStart = true;
@@ -383,6 +404,7 @@ export class RmsPage implements OnDestroy, OnInit {
     const gridpos = [];
     const pitfuel = [];
     const inpit: boolean[] = [];
+    const pitSince: number[] = [];  // when each car entered the pit lane
     const fuelState: FuelState[] = [];
     const bestLap: number[] = [];  // each car's best lap, to find the previous best
     const previousBest: number[] = [];
@@ -413,6 +435,11 @@ export class RmsPage implements OnDestroy, OnInit {
           // pit stops and fuel at the line, for strategy and the session report
           if (item.pit && !inpit[item.id] && item.time !== undefined && !isNaN(item.time)) {
             (this.pitLaps[item.id] = this.pitLaps[item.id] || []).push(item.laps);
+            pitSince[item.id] = Date.now();
+          } else if (!item.pit && pitSince[item.id] !== undefined) {
+            // left the pit lane: time from entry to exit, as seen in the status messages
+            (this.pitTimes[item.id] = this.pitTimes[item.id] || []).push(Date.now() - pitSince[item.id]);
+            pitSince[item.id] = undefined;
           }
           inpit[item.id] = !!item.pit;
           const atLine = this.fuelAtLine[item.id] = this.fuelAtLine[item.id] || [];
@@ -432,6 +459,7 @@ export class RmsPage implements OnDestroy, OnInit {
             driver: drivers[item.id],
             gridpos: gridpos[item.id],
             refuel: item.pit && item.fuel > pitfuel[item.id],
+            pitSince: item.pit ? pitSince[item.id] : undefined,
             delta: delta?.value,
             deltaLive: delta?.live,
             fuelLaps: fuel.laps,
@@ -560,6 +588,7 @@ export class RmsPage implements OnDestroy, OnInit {
       time: session.options.time || 0,
       track: this.track?.id,
       trackName: this.track?.name,
+      fuelMode: this.currentFuelMode,
       results: ranked.map((item, index) => ({
         id: item.id,
         // only real names: unnamed cars show as "Driver N", which isn't a person
@@ -572,6 +601,7 @@ export class RmsPage implements OnDestroy, OnInit {
         times: item.times.map(row => [...row]),
         best: item.best.map(t => isFinite(t) ? t : undefined),
         pits: [...(this.pitLaps[item.id] || [])],
+        pitTimes: [...(this.pitTimes[item.id] || [])],
         fuel: [...(this.fuelAtLine[item.id] || [])],
         finished: !!item.finished
       }))
@@ -604,6 +634,30 @@ export class RmsPage implements OnDestroy, OnInit {
 
   // The starting grid: the latest qualifying (on this track, if there was one),
   // matched to cars by driver name, so a driver who changed cars keeps their slot.
+  // Setup problems the Control Unit status reveals. Waits a moment before
+  // warning, as the mode bits flicker while the fuel mode is being changed.
+  private getWarnings(cu: Observable<ControlUnit>, cuMode: Observable<ControlUnitMode>) {
+    const display = cu.pipe(
+      filter(cu => !!cu),
+      switchMap(cu => cu.getDisplay()),
+      distinctUntilChanged()
+    );
+    return combineLatest([cuMode, display.pipe(startWith(8))]).pipe(
+      debounceTime(1000),
+      map(([mode, display]) => ({
+        // fuel runs out, but there is no way to refuel
+        noPitLane: mode.fuel != 'off' && !mode.pitLane,
+        // the Position Tower then only shows cars 1 to 6
+        sixDrivers: mode.lapCounter && display == 6
+      }))
+    );
+  }
+
+  // whether controllers 7 or 8 are racing, which a 6 driver display leaves out
+  get racingCars7or8() {
+    return this.results.some(item => item.id >= 6 && item.laps > 0);
+  }
+
   private async loadGrid(options: RaceOptions) {
     const [history, drivers] = await Promise.all([
       firstValueFrom(this.settings.getHistory()),

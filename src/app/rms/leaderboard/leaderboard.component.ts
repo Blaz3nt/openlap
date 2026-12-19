@@ -60,6 +60,7 @@ export class LeaderboardItem {
   sector?: number;
   gridpos?: number;
   refuel?: boolean;
+  pitSince?: number;  // when the car entered the pit lane, while it is there
   finished?: boolean;
   // pit wall
   delta?: number;  // milliseconds against the driver's best lap; negative is faster
@@ -94,6 +95,8 @@ export class LeaderboardComponent implements OnDestroy {
   @Input() sectors: boolean;
 
   @Input() pitlane: boolean;
+
+  @Input() fuelMode: 'off' | 'normal' | 'real';
 
   @Input() pitwall: boolean;
 

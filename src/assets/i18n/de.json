@@ -189,6 +189,15 @@
   "Track record": "Streckenrekord",
   "Tracks": "Strecken",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "Tankmodus ist an, aber kein Boxengassen-Adapter ist angeschlossen, die Autos können also nicht tanken.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "Die Control Unit ist auf 6 Fahrer eingestellt, der Position Tower zeigt Auto 7 und 8 also nicht an.",
+  "Fuel mode": "Tankmodus",
+  "Real fuel mode": "Realer Tankmodus",
+  "Fastest pit stop": "Schnellster Boxenstopp",
+  "Time in the pit lane": "Zeit in der Boxengasse",
+  "Best fuel economy": "Geringster Verbrauch",
+  "Fastest {{fastest}} s · total {{total}} s": "Schnellster {{fastest}} s · gesamt {{total}} s",
+
   "notifications": {
     "locale": "de-DE",
     "example": "Dies ist ein Beispiel für Sprachsynthese in Deutsch",

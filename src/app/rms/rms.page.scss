@@ -85,3 +85,23 @@
     }
   }
 }
+
+.cu-warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 720px;
+  margin: 12px auto 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--ol-amber);
+  border-radius: var(--ol-radius);
+  background: var(--ol-panel);
+  color: var(--ol-text);
+  font-family: var(--ol-font-body);
+
+  ion-icon {
+    flex: none;
+    font-size: 22px;
+    color: var(--ol-amber);
+  }
+}

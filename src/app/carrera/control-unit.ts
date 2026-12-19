@@ -25,6 +25,26 @@ export enum ControlUnitButton {
   CODE = 8
 }
 
+// Bits of the mode nibble in the status message (as documented by carreralib)
+export const FUEL_MODE = 0x1;
+export const REAL_FUEL_MODE = 0x2;
+export const PIT_LANE_MODE = 0x4;  // pit lane adapter connected
+export const LAP_COUNTER_MODE = 0x8;  // lap counter (Position Tower) connected
+
+export interface ControlUnitMode {
+  fuel: 'off' | 'normal' | 'real';
+  pitLane: boolean;
+  lapCounter: boolean;
+}
+
+export function decodeMode(mode: number): ControlUnitMode {
+  return {
+    fuel: (mode & REAL_FUEL_MODE) ? 'real' : (mode & FUEL_MODE) ? 'normal' : 'off',
+    pitLane: (mode & PIT_LANE_MODE) != 0,
+    lapCounter: (mode & LAP_COUNTER_MODE) != 0
+  };
+}
+
 export class Settings {
   connectionTimeout = CONNECTION_TIMEOUT;
   requestTimeout = REQUEST_TIMEOUT;
@@ -149,6 +169,11 @@ export class ControlUnit {
 
   getPit(): Observable<number> {
     return this.status.pipe(map((data: DataView) => data.getUint8(12)));
+  }
+
+  // number of drivers the CU is set to display (6 or 8), as documented by carreralib
+  getDisplay(): Observable<number> {
+    return this.status.pipe(map((data: DataView) => data.getUint4(14)));
   }
 
   getTimer(): Observable<[number, number, number]> {

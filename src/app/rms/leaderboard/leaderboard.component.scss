@@ -243,6 +243,10 @@ leaderboard-item.row:active {
             color: var(--ol-amber);
             box-shadow: inset 0 0 0 0.12em var(--ol-amber);
         }
+        .pit-clock {
+            font-size: 1em;
+            font-variant-numeric: tabular-nums;
+        }
         &.pos-up {
             background: rgba(46, 230, 107, 0.14);
             color: var(--ol-green);

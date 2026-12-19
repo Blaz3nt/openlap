@@ -25,6 +25,8 @@
       <div class="what">
         <span *ngIf="record.laps">{{'{{total}} Laps' | translate:{total: record.laps} }}</span>
         <span *ngIf="record.time">{{record.time | time:'h:mm:ss'}}</span>
+        <span *ngIf="record.fuelMode == 'normal'">{{'Fuel mode' | translate}}</span>
+        <span *ngIf="record.fuelMode == 'real'">{{'Real fuel mode' | translate}}</span>
         <span class="badge" *ngIf="!record.complete" translate>Not finished</span>
       </div>
     </header>
@@ -138,6 +140,7 @@
           <span class="ol-label">{{'Pit stops' | translate}}</span>
           <span class="value ol-num">{{selected.pitLaps.length}}</span>
           <span class="sub">{{'Lap' | translate}} {{selected.pitLaps.join(', ')}}</span>
+          <span class="sub" *ngIf="selected.pitTimes.length">{{'Fastest {{fastest}} s · total {{total}} s' | translate:{fastest: pitFastest(selected), total: pitTotal(selected)} }}</span>
         </div>
       </div>
       <div class="sectors" *ngIf="selected.stats.bestSectors.length">

@@ -9,13 +9,15 @@ import { LeaderboardComponent } from './leaderboard.component';
 import { LeaderboardHeadComponent } from './leaderboard-head.component';
 import { LeaderboardItemComponent } from './leaderboard-item.component';
 import { LeaderboardLapComponent } from './leaderboard-lap.component';
+import { PitClockComponent } from './pit-clock.component';
 
 @NgModule({
   declarations: [
     LeaderboardComponent,
     LeaderboardHeadComponent,
     LeaderboardItemComponent,
-    LeaderboardLapComponent
+    LeaderboardLapComponent,
+    PitClockComponent
   ],
   exports: [
     LeaderboardComponent

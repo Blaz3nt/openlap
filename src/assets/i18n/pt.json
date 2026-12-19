@@ -189,6 +189,15 @@
   "Track record": "Recorde da pista",
   "Tracks": "Pistas",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "O combustível está ligado, mas nenhum adaptador de pit lane está conectado, então os carros não podem reabastecer.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "A Control Unit está configurada para 6 pilotos, então a Position Tower não mostra os carros 7 e 8.",
+  "Fuel mode": "Modo combustível",
+  "Real fuel mode": "Modo combustível real",
+  "Fastest pit stop": "Pit stop mais rápido",
+  "Time in the pit lane": "Tempo no pit lane",
+  "Best fuel economy": "Melhor consumo",
+  "Fastest {{fastest}} s · total {{total}} s": "Mais rápido {{fastest}} s · total {{total}} s",
+
   "notifications": {
     "locale": "pt-BR",
     "example": "Este é um exemplo de síntese de fala em Português",

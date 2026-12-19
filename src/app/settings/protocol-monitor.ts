@@ -29,7 +29,7 @@ export function statusByteLabel(index: number): ByteLabel {
   } else if (index == 12 || index == 13) {
     return {label: 'pit lane ' + (index == 12 ? 'lo' : 'hi'), certainty: 'known'};
   } else if (index == 14) {
-    return {label: 'display (6/8 cars)?', certainty: 'guess'};
+    return {label: 'display (6/8 cars)', certainty: 'known'};
   } else if (index == 15) {
     // changes whenever any other byte changes
     return {label: 'checksum?', certainty: 'guess'};
@@ -72,7 +72,8 @@ export function describeStatus(bytes: number[]) {
   const pit = nibble(bytes[12]) | (nibble(bytes[13]) << 4);
   const pitCars = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => pit & (1 << i)).map(i => i + 1);
   return `fuel ${fuel} · start ${nibble(bytes[10])} · mode ${describeMode(nibble(bytes[11]))}` +
-    ` · in pit ${pitCars.length ? pitCars.join(',') : 'none'}`;
+    ` · in pit ${pitCars.length ? pitCars.join(',') : 'none'}` +
+    (bytes.length > 14 ? ` · display ${nibble(bytes[14])}` : '');
 }
 
 export function describeTimer(bytes: number[]) {

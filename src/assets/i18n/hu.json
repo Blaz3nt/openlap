@@ -189,6 +189,15 @@
   "Track record": "Pályarekord",
   "Tracks": "Pályák",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "Az üzemanyag be van kapcsolva, de nincs boxutca-adapter csatlakoztatva, így az autók nem tudnak tankolni.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "A Control Unit 6 versenyzőre van állítva, így a Position Tower nem mutatja a 7. és 8. autót.",
+  "Fuel mode": "Üzemanyag mód",
+  "Real fuel mode": "Valós üzemanyag mód",
+  "Fastest pit stop": "Leggyorsabb boxkiállás",
+  "Time in the pit lane": "Boxutcában töltött idő",
+  "Best fuel economy": "Legjobb fogyasztás",
+  "Fastest {{fastest}} s · total {{total}} s": "Leggyorsabb {{fastest}} s · összesen {{total}} s",
+
   "notifications": {
     "locale": "hu-HU",
     "example": "Ez egy példa magyar beszédszintézisre",

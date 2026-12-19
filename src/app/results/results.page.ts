@@ -26,6 +26,7 @@ export interface DriverReport {
   lapTimes: number[];
   sectorTimes: number[][];
   pitLaps: number[];  // 1-based laps with a pit stop
+  pitTimes: number[];  // milliseconds in the pit lane per stop, if recorded
   fuelPerLap?: number;
   previousBest?: number;  // driver's best on this track in this session type before
   personalBest?: boolean;
@@ -156,6 +157,7 @@ export class ResultsPage implements OnDestroy, OnInit {
         lapTimes: getLapTimes(r),
         sectorTimes: getSectorTimes(r),
         pitLaps: [...new Set(r.pits.map(l => l + 1))],
+        pitTimes: r.pitTimes || [],
         fuelPerLap: getFuelPerLap(r)
       };
       if (report.grid !== undefined) {
@@ -276,6 +278,24 @@ export class ResultsPage implements OnDestroy, OnInit {
         value: (best.stats.theoretical / 1000).toFixed(3), detail: t('Best sectors combined')
       });
     }
+    const stops = this.drivers.filter(d => d.pitTimes.length);
+    if (stops.length) {
+      const fastest = (d: DriverReport) => Math.min(...d.pitTimes);
+      const best = stops.reduce((a, b) => fastest(b) < fastest(a) ? b : a);
+      h.push({
+        icon: 'timer-sharp', title: t('Fastest pit stop'), name: best.name, color: best.color,
+        value: (fastest(best) / 1000).toFixed(1), detail: t('Time in the pit lane')
+      });
+    }
+    const economical = this.drivers.filter(d => d.fuelPerLap);
+    if (economical.length >= 2) {
+      const best = economical.reduce((a, b) => b.fuelPerLap < a.fuelPerLap ? b : a);
+      h.push({
+        icon: 'leaf-sharp', title: t('Best fuel economy'), name: best.name, color: best.color,
+        value: best.fuelPerLap.toFixed(2),
+        detail: t('About {{laps}} laps on a full tank', {laps: (15 / best.fuelPerLap).toFixed(0)})
+      });
+    }
     const pbs = this.drivers.filter(d => d.personalBest && d.previousBest);
     for (const d of pbs) {
       h.push({
@@ -295,6 +315,14 @@ export class ResultsPage implements OnDestroy, OnInit {
       best: time !== undefined && time == d.stats.best,
       pit: d.pitLaps.includes(lap)
     };
+  }
+
+  pitFastest(d: DriverReport) {
+    return (Math.min(...d.pitTimes) / 1000).toFixed(1);
+  }
+
+  pitTotal(d: DriverReport) {
+    return (d.pitTimes.reduce((a, b) => a + b, 0) / 1000).toFixed(1);
   }
 
   sectorClass(d: DriverReport, k: number) {

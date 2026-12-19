@@ -189,6 +189,15 @@
   "Track record": "Rekord trate",
   "Tracks": "Trate",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "Palivo je zapnuté, ale nie je pripojený adaptér boxovej uličky, takže autá nemôžu tankovať.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "Control Unit je nastavená na 6 jazdcov, takže Position Tower nezobrazuje autá 7 a 8.",
+  "Fuel mode": "Režim paliva",
+  "Real fuel mode": "Reálny režim paliva",
+  "Fastest pit stop": "Najrýchlejšia zastávka v boxoch",
+  "Time in the pit lane": "Čas v boxovej uličke",
+  "Best fuel economy": "Najnižšia spotreba",
+  "Fastest {{fastest}} s · total {{total}} s": "Najrýchlejšia {{fastest}} s · spolu {{total}} s",
+
   "notifications": {
     "locale": "sk-SK",
     "example": "Toto je príklad syntézy reči v slovenčine",

@@ -189,6 +189,15 @@
   "Track record": "Rekord toru",
   "Tracks": "Tory",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "Paliwo jest włączone, ale nie podłączono adaptera alei serwisowej, więc auta nie mogą tankować.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "Control Unit jest ustawiona na 6 kierowców, więc Position Tower nie pokazuje aut 7 i 8.",
+  "Fuel mode": "Tryb paliwa",
+  "Real fuel mode": "Realny tryb paliwa",
+  "Fastest pit stop": "Najszybszy pit stop",
+  "Time in the pit lane": "Czas w alei serwisowej",
+  "Best fuel economy": "Najlepsze spalanie",
+  "Fastest {{fastest}} s · total {{total}} s": "Najszybszy {{fastest}} s · łącznie {{total}} s",
+
   "notifications": {
     "locale": "pl-PL",
     "example": "To jest przykład syntezy mowy w języku polskim",

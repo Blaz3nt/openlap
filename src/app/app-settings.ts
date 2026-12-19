@@ -212,6 +212,7 @@ export interface SessionResult {
   times: number[][];  // per lap: finish line time, then sector times
   best: number[];  // best lap, then best sectors
   pits: number[];  // laps on which the car entered the pit lane
+  pitTimes?: number[];  // milliseconds spent in the pit lane, per completed stop
   fuel: number[];  // fuel level (0-15) at the end of each lap, if known
   finished?: boolean;
 }
@@ -225,6 +226,7 @@ export interface SessionRecord {
   time: number;  // session setting, 0 for none
   track?: string;
   trackName?: string;
+  fuelMode?: 'off' | 'normal' | 'real';  // Control Unit fuel mode, if known
   results: SessionResult[];
 }
 

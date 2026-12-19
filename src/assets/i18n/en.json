@@ -353,6 +353,15 @@
   "{{name}} has ended. Start a new championship for this race?":
     "{{name}} has ended. Start a new championship for this race?",
 
+  "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.": "Fuel is on, but no pit lane adapter is connected, so cars cannot refuel.",
+  "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.": "The Control Unit is set to 6 drivers, so the Position Tower does not show cars 7 and 8.",
+  "Fuel mode": "Fuel mode",
+  "Real fuel mode": "Real fuel mode",
+  "Fastest pit stop": "Fastest pit stop",
+  "Time in the pit lane": "Time in the pit lane",
+  "Best fuel economy": "Best fuel economy",
+  "Fastest {{fastest}} s · total {{total}} s": "Fastest {{fastest}} s · total {{total}} s",
+
   "notifications": {
     "locale": "en-US",
     "example": "This is an example for speech synthesis in English",
